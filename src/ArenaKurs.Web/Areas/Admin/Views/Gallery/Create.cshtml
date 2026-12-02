@@ -1,0 +1,85 @@
+@model ArenaKurs.Core.Entities.GalleryPhoto
+@{
+    ViewData["Title"] = "Yeni Fotoğraf Yükle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Yeni Fotoğraf Yükle</h3>
+        <p class="text-muted small mb-0">Tekli veya toplu fotoğraf yükleme</p>
+    </div>
+    <a href="/Admin/Gallery" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Galeriye Dön
+    </a>
+</div>
+
+<div class="admin-card max-w-800">
+    <form action="/Admin/Gallery/Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Fotoğraf Başlığı</label>
+            <input type="text" name="Title" value="@Model.Title" class="form-control rounded-3" placeholder="Örn: Nilüfer Eşit Ağırlık Birebir Etüt Odası" />
+            <div class="form-text small">Toplu yüklemelerde boş bırakırsanız dosya adı başlık olarak kullanılır.</div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Kategori *</label>
+                <select name="Category" class="form-select rounded-3">
+                    <option value="Sınıflar & Derslikler">Sınıflar & Derslikler</option>
+                    <option value="Kütüphane & Etüt">Kütüphane & Etüt</option>
+                    <option value="Soru Çözüm Ofisleri">Soru Çözüm Ofisleri</option>
+                    <option value="Seminer & Rehberlik">Seminer & Rehberlik</option>
+                    <option value="Şube & Sosyal Alanlar">Şube & Sosyal Alanlar</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">İlgili Şube *</label>
+                <select name="Branch" class="form-select rounded-3">
+                    <option value="Her İki Şube">Her İki Şube</option>
+                    <option value="Arena Eşit Ağırlık Şubesi">Arena Eşit Ağırlık Şubesi (Üçevler)</option>
+                    <option value="Arena Fen Şubesi (Sayısal)">Arena Fen Şubesi (Bayraktepe)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Fotoğraf Dosyası (Tekli)</label>
+            <input type="file" name="imageFile" class="form-control rounded-3" accept="image/*" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Veya Toplu Fotoğraf Yükle (Çoklu Seçim)</label>
+            <input type="file" name="multipleFiles" class="form-control rounded-3" accept="image/*" multiple />
+            <div class="form-text small">Birden fazla fotoğrafı aynı anda seçip topluca yükleyebilirsiniz.</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Veya Harici Görsel URL'si</label>
+            <input type="url" name="ImageUrl" value="@Model.ImageUrl" class="form-control rounded-3" placeholder="https://..." />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Görüntülenme Sırası</label>
+                <input type="number" name="DisplayOrder" value="@Model.DisplayOrder" class="form-control rounded-3" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Açıklama</label>
+                <input type="text" name="Description" value="@Model.Description" class="form-control rounded-3" placeholder="Fotoğraf hakkında kısa bilgi" />
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="activeCheck" checked>
+                <label class="form-check-label fw-semibold" for="activeCheck">Aktif / Galeride Yayınlansın</label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-arena-primary rounded-pill px-5 py-2 fw-bold">
+            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Fotoğrafları Yükle
+        </button>
+    </form>
+</div>

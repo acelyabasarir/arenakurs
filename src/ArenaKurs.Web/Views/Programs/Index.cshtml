@@ -1,0 +1,202 @@
+@model List<ArenaKurs.Core.Entities.CourseProgram>
+@{
+    ViewData["Title"] = "Eğitim Programlarımız";
+    var selectedCat = ViewBag.SelectedCategory as CourseCategory?;
+}
+
+<!-- Academic Prospectus Masthead -->
+<section class="bg-white ak-rule-bottom pt-5 pb-0">
+    <div class="ak-container">
+        <nav class="ak-crumb" aria-label="İçerik yolu">
+            <a href="/">Ana Sayfa</a>
+            <span aria-hidden="true">/</span>
+            <span>Programlar</span>
+        </nav>
+
+        <div class="row align-items-end g-4 pb-4">
+            <div class="col-lg-8">
+                <span class="ak-kicker ak-kicker--accent">Akademik Müfredat Kataloğu</span>
+                <h1 class="ak-display-xl mb-3">Eğitim Programlarımız</h1>
+                <p class="ak-lead mb-0" style="max-width: 650px;">
+                    YKS, LGS ve ara sınıf gruplarında seviye odaklı sınıf yapısı, planlı ders takvimi ve ölçülebilir etüt sistemi.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="/Iletisim" class="ak-btn ak-btn--navy">
+                    Kayıt &amp; Bilgi Al &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Category Underline Rail -->
+        <div class="prog-filter-rail ak-rule-top">
+            <a href="/Programlar" class="prog-filter-link @(selectedCat == null ? "is-active" : "")">Tüm Programlar</a>
+            <a href="/Programlar?category=Yks" class="prog-filter-link @(selectedCat == CourseCategory.Yks ? "is-active" : "")">YKS (12 &amp; Mezun)</a>
+            <a href="/Programlar?category=Lgs" class="prog-filter-link @(selectedCat == CourseCategory.Lgs ? "is-active" : "")">LGS (8. Sınıf)</a>
+            <a href="/Programlar?category=AraSinif" class="prog-filter-link @(selectedCat == CourseCategory.AraSinif ? "is-active" : "")">Ara Sınıflar (9-10-11)</a>
+        </div>
+    </div>
+</section>
+
+<!-- Prospectus Index Rows (Zero Cards) -->
+<section class="bg-white" style="padding-block: clamp(32px, 5vw, 72px);">
+    <div class="ak-container">
+        @if (Model.Any())
+        {
+            <div class="prog-ledger">
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    var prog = Model[i];
+                    var num = (i + 1).ToString("D2");
+
+                    <article class="prog-ledger-row" data-reveal>
+                        <div class="row g-4 align-items-start">
+                            <div class="col-lg-2">
+                                <div class="prog-giant-num ak-num">@num</div>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="d-flex flex-wrap align-items-center gap-2 small fw-semibold mb-2" style="color: var(--ak-navy);">
+                                    <span>@prog.TargetAudience</span>
+                                </div>
+                                <h2 class="ak-display-md mb-3">@prog.Title</h2>
+                                <p class="text-muted mb-4" style="line-height: 1.7;">@prog.ShortDescription</p>
+
+                                <div class="d-flex flex-wrap align-items-center gap-4 pt-1">
+                                    <a href="/Programlar/@prog.Slug" class="ak-btn ak-btn--navy">
+                                        Program Detayı &rarr;
+                                    </a>
+                                    <a href="/Iletisim" class="ak-link-arrow">
+                                        Şube Danışmanlığı
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4">
+                                @if (!string.IsNullOrEmpty(prog.Features))
+                                {
+                                    var feats = prog.Features.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                                    <div class="prog-spec-col">
+                                        <span class="ak-kicker mb-2">Program Yapısı</span>
+                                        <ul class="list-unstyled mb-0">
+                                            @foreach (var f in feats)
+                                            {
+                                                <li class="prog-spec-item">@f</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="py-5 ak-rule-bottom">
+                <h2 class="h4 fw-bold mb-2">Bu kategoride aktif program bulunmamaktadır</h2>
+                <p class="text-muted small mb-4">Tüm aktif eğitim programlarımızı görüntülemek için aşağıdaki bağlantıyı kullanabilirsiniz.</p>
+                <a href="/Programlar" class="ak-btn ak-btn--navy">Tüm Programlar</a>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Closing Action Band -->
+<section style="background: var(--ak-stone); padding-block: clamp(44px, 5vw, 68px);" class="ak-rule-top">
+    <div class="ak-container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="ak-kicker mb-1">Akademik Yönlendirme</span>
+                <h2 class="ak-display-md mb-2">Hangi programın size uygun olduğuna birlikte karar verelim</h2>
+                <p class="text-muted mb-0">Bursluluk ve seviye tespit sınavımıza başvurarak mevcut akademik düzeyinizi ölçebilirsiniz.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="/Bursluluk" class="ak-btn ak-btn--accent">Bursluluk Sınavı Başvurusu</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .prog-filter-rail {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+
+        .prog-filter-link {
+            font-family: var(--ak-font-display);
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--ak-muted);
+            text-decoration: none;
+            padding: 16px 0;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .prog-filter-link:hover {
+            color: var(--ak-navy);
+        }
+
+        .prog-filter-link.is-active {
+            color: var(--ak-navy);
+            border-bottom-color: var(--ak-orange);
+        }
+
+        .prog-ledger-row {
+            padding-block: clamp(32px, 4.5vw, 56px);
+            border-top: 2px solid var(--ak-navy);
+        }
+
+        .prog-ledger-row:first-child {
+            border-top: none;
+            padding-top: 8px;
+        }
+
+        .prog-giant-num {
+            font-family: var(--ak-font-display);
+            font-size: clamp(3rem, 5vw, 4.75rem);
+            font-weight: 800;
+            line-height: 0.9;
+            letter-spacing: -0.04em;
+            color: var(--ak-navy);
+        }
+
+        .prog-ledger-row:nth-child(even) .prog-giant-num {
+            color: var(--ak-orange);
+        }
+
+        .prog-spec-col {
+            border-left: 1px solid var(--ak-rule);
+            padding-left: 24px;
+        }
+
+        .prog-spec-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--ak-rule-subtle);
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--ak-ink);
+        }
+
+        .prog-spec-item:last-child {
+            border-bottom: none;
+        }
+
+        @@media (max-width: 991px) {
+            .prog-spec-col {
+                border-left: none;
+                border-top: 1px solid var(--ak-rule);
+                padding-left: 0;
+                padding-top: 18px;
+            }
+            .prog-filter-rail {
+                gap: 16px;
+            }
+        }
+    </style>
+}

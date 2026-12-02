@@ -1,0 +1,117 @@
+@model List<ArenaKurs.Core.Entities.JobApplication>
+@{
+    ViewData["Title"] = "Mezunlar Derneği Başvuruları";
+    var years = ViewBag.Years as List<string> ?? new List<string>();
+    var selectedStatus = ViewBag.SelectedStatus as string;
+    var selectedYear = ViewBag.SelectedYear as string;
+    var search = ViewBag.Search as string;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Mezunlar Derneği Başvuruları (@Model.Count)</h3>
+        <p class="text-muted small mb-0">Arena Kurs mezun topluluğuna katılan öğrencilerin iletişim ve akademik bilgileri.</p>
+    </div>
+    <div>
+        <a href="/Admin/Alumni/ExportCsv" class="btn btn-outline-primary rounded-pill px-3 btn-sm fw-bold">
+            <i class="fa-solid fa-file-csv me-1"></i> CSV Olarak İndir
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="admin-card p-3 mb-4">
+    <form action="/Admin/Alumni" method="get" class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <input type="text" name="search" value="@search" class="form-control form-control-sm rounded-pill" placeholder="Ad, üniversite, bölüm, e-posta, telefon..." />
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select form-select-sm rounded-pill">
+                <option value="">Tüm Durumlar</option>
+                <option value="Yeni" selected="@(selectedStatus == "Yeni" ? "selected" : null)">Yeni</option>
+                <option value="İncelendi" selected="@(selectedStatus == "İncelendi" ? "selected" : null)">İncelendi</option>
+                <option value="Onaylandı" selected="@(selectedStatus == "Onaylandı" ? "selected" : null)">Onaylandı</option>
+                <option value="Arşivlendi" selected="@(selectedStatus == "Arşivlendi" ? "selected" : null)">Arşivlendi</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="year" class="form-select form-select-sm rounded-pill">
+                <option value="">Tüm Mezuniyet Yılları</option>
+                @foreach (var y in years)
+                {
+                    <option value="@y" selected="@(selectedYear == y ? "selected" : null)">@y Mezunu</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-arena-primary btn-sm rounded-pill w-100 fw-bold">Filtrele</button>
+            <a href="/Admin/Alumni" class="btn btn-outline-secondary btn-sm rounded-pill" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Mezuniyet Yılı</th>
+                    <th>Üniversite & Bölüm</th>
+                    <th>İletişim</th>
+                    <th>Başvuru Tarihi</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            Arama kriterlerine uygun Mezunlar Derneği başvurusu bulunmamaktadır.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-navy">@item.FullName</td>
+                        <td><span class="badge bg-light text-navy border">@item.ExperienceYears</span></td>
+                        <td>
+                            <div class="fw-semibold text-dark">@item.GraduationSchool</div>
+                            <div class="text-muted small">@item.Position</div>
+                        </td>
+                        <td>
+                            <div><a href="tel:@item.PhoneNumber" class="text-decoration-none text-dark">@item.PhoneNumber</a></div>
+                            <div class="text-muted small">@item.Email</div>
+                        </td>
+                        <td class="text-muted">@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @switch (item.Status)
+                            {
+                                case "Yeni":
+                                    <span class="badge text-white" style="background-color: var(--arena-orange);">Yeni</span>
+                                    break;
+                                case "İncelendi":
+                                    <span class="badge bg-secondary">İncelendi</span>
+                                    break;
+                                case "Onaylandı":
+                                    <span class="badge" style="background-color: var(--arena-navy);">Onaylandı</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-light text-dark border">@item.Status</span>
+                                    break;
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a href="/Admin/Alumni/Detail/@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                Detay & Yönet
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

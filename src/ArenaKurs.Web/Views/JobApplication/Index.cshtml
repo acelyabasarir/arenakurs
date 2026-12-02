@@ -1,0 +1,284 @@
+@model ArenaKurs.Web.Models.JobApplicationInputModel
+@{
+    ViewData["Title"] = "İnsan Kaynakları ve Kariyer";
+
+    var positions = new[]
+    {
+        "Matematik / Geometri Öğretmeni",
+        "Türkçe / Edebiyat Öğretmeni",
+        "Fizik Öğretmeni",
+        "Kimya Öğretmeni",
+        "Biyoloji Öğretmeni",
+        "Tarih / Coğrafya / Felsefe Öğretmeni",
+        "İngilizce Öğretmeni",
+        "Psikolojik Danışman ve Rehber Öğretmen (PDR)",
+        "Eğitim Koçu / Akademik Danışman",
+        "Ölçme ve Değerlendirme Uzmanı",
+        "Halkla İlişkiler / Kayıt Danışmanı",
+        "İdari Personel / Muhasebe / Destek"
+    };
+
+    var branches = new[]
+    {
+        "Fark Etmez (Tüm Bursa Şubeleri)",
+        "Arena Eşit Ağırlık Şubesi (Nilüfer)",
+        "Arena Fen Şubesi / Sayısal (Nilüfer)",
+        "Arena LGS / Ortaokul Şubesi (Nilüfer)"
+    };
+
+    var experiences = new[]
+    {
+        "0 - 2 Yıl (Yeni Mezun / Başlangıç)",
+        "2 - 5 Yıl",
+        "5 - 10 Yıl",
+        "10 Yıl ve Üzeri"
+    };
+
+    var educations = new[]
+    {
+        "Lisans",
+        "Yüksek Lisans",
+        "Doktora",
+        "Ön Lisans / Lise (İdari Kadro)"
+    };
+}
+
+<!-- Stone Career Masthead -->
+<section style="background: var(--ak-stone); border-bottom: 1px solid var(--ak-rule); padding-block: clamp(44px, 5.5vw, 76px);">
+    <div class="ak-container">
+        <nav class="ak-crumb" aria-label="İçerik yolu">
+            <a href="/">Ana Sayfa</a>
+            <span aria-hidden="true">/</span>
+            <span>İnsan Kaynakları</span>
+        </nav>
+
+        <div class="row g-5 align-items-end">
+            <div class="col-lg-8">
+                <span class="ak-kicker ak-kicker--accent">Akademik Kadro &amp; İdari Kariyer</span>
+                <h1 class="ak-display-xl mb-3">İnsan Kaynakları ve Kariyer</h1>
+                <p class="ak-lead mb-0" style="max-width: 680px;">
+                    Akademik disiplini güçlü, ölçme-değerlendirme süreçlerine hakim ve öğrenci gelişimini merkeze alan branş öğretmenleri, rehberlik uzmanları ve idari kadro adayları için açık başvuru platformu.
+                </p>
+            </div>
+            <div class="col-lg-4">
+                <div class="ak-rule-heavy-top pt-3">
+                    <span class="ak-kicker mb-1">Doğrudan İK İletişimi</span>
+                    <a class="d-block fw-bold text-navy text-decoration-none mb-1" href="mailto:ik@arenakurs.com">ik@arenakurs.com</a>
+                    <a class="d-block fw-semibold text-navy text-decoration-none ak-num" href="tel:+902245022197">(0224) 502 21 97</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Reversed 7 / 5 Faculty Recruitment Layout -->
+<section class="bg-white" style="padding-block: clamp(48px, 6vw, 88px);">
+    <div class="ak-container">
+        <div class="row g-5 align-items-start">
+            <!-- Left 7-Column Application Dossier -->
+            <div class="col-lg-7">
+                <div class="ak-rule-heavy-top pt-3 mb-4">
+                    <span class="ak-kicker ak-kicker--accent mb-1">Aday Dosyası</span>
+                    <h2 class="ak-display-md mb-1">İş Başvuru Formu</h2>
+                    <p class="small text-muted mb-0">Özgeçmişinizi PDF, DOC veya DOCX formatında yükleyerek başvurunuzu iletebilirsiniz.</p>
+                </div>
+
+                @if (TempData["JobSuccess"] != null)
+                {
+                    <div class="alert alert-success border-0 border-start border-4 border-success mb-4" role="status" style="background: #ECFDF5; color: #065F46; border-radius: 2px;">
+                        @TempData["JobSuccess"]
+                    </div>
+                }
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger border-0 border-start border-4 border-danger mb-4" role="alert" style="background: #FEF2F2; color: #991B1B; border-radius: 2px;">
+                        @Html.ValidationSummary(false, "Lütfen formdaki eksikleri veya hataları kontrol edin:")
+                    </div>
+                }
+
+                <form action="/InsanKaynaklari" method="post" enctype="multipart/form-data" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="ak-hp" aria-hidden="true">
+                        <label for="Website">Web Sitesi</label>
+                        <input type="text" id="Website" name="Website" value="@Model?.Website" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="FullName">Ad Soyad *</label>
+                            <input type="text" id="FullName" name="FullName" value="@Model?.FullName" class="ak-input" maxlength="120" required placeholder="Adınız ve soyadınız" />
+                            @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="Email">E-posta Adresi *</label>
+                            <input type="email" id="Email" name="Email" value="@Model?.Email" class="ak-input" maxlength="120" required placeholder="ornek@eposta.com" />
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="PhoneNumber">Cep Telefonu *</label>
+                            <input type="tel" id="PhoneNumber" name="PhoneNumber" value="@Model?.PhoneNumber" class="ak-input" maxlength="30" required placeholder="05XX XXX XX XX" />
+                            @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="Position">Başvurulan Pozisyon / Branş *</label>
+                            <select id="Position" name="Position" class="ak-select" required>
+                                <option value="">Seçiniz...</option>
+                                @foreach (var pos in positions)
+                                {
+                                    if (Model?.Position == pos)
+                                    {
+                                        <option value="@pos" selected>@pos</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@pos">@pos</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessageFor(m => m.Position, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="PreferredBranch">Tercih Edilen Şube *</label>
+                            <select id="PreferredBranch" name="PreferredBranch" class="ak-select" required>
+                                @foreach (var branch in branches)
+                                {
+                                    if (Model?.PreferredBranch == branch)
+                                    {
+                                        <option value="@branch" selected>@branch</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@branch">@branch</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessageFor(m => m.PreferredBranch, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="ExperienceYears">Deneyim Süresi *</label>
+                            <select id="ExperienceYears" name="ExperienceYears" class="ak-select" required>
+                                <option value="">Seçiniz...</option>
+                                @foreach (var exp in experiences)
+                                {
+                                    if (Model?.ExperienceYears == exp)
+                                    {
+                                        <option value="@exp" selected>@exp</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@exp">@exp</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessageFor(m => m.ExperienceYears, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="EducationLevel">Eğitim Durumu *</label>
+                            <select id="EducationLevel" name="EducationLevel" class="ak-select" required>
+                                @foreach (var edu in educations)
+                                {
+                                    if (Model?.EducationLevel == edu)
+                                    {
+                                        <option value="@edu" selected>@edu</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@edu">@edu</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessageFor(m => m.EducationLevel, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="GraduationSchool">Mezun Olunan Üniversite ve Bölüm *</label>
+                            <input type="text" id="GraduationSchool" name="GraduationSchool" value="@Model?.GraduationSchool" class="ak-input" maxlength="200" required placeholder="Örn: Uludağ Üniversitesi - Matematik" />
+                            @Html.ValidationMessageFor(m => m.GraduationSchool, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-12">
+                            <div class="p-3 ak-rule-top ak-rule-bottom" style="background: var(--ak-stone);">
+                                <label class="ak-field-label mb-2" for="cvFile">Özgeçmiş (CV) Dosyası (PDF / DOC / DOCX – Maks. 5 MB) *</label>
+                                <input type="file" id="cvFile" name="cvFile" class="form-control bg-white" style="border-radius: 2px;" accept=".pdf,.doc,.docx" required />
+                                <span class="small text-muted d-block mt-2">Dosya imza doğrulaması (PDF/Office) güvenlik gereği sunucu tarafında uygulanır.</span>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="ak-field-label" for="CoverLetter">Ek Not / Ön Yazı (Opsiyonel)</label>
+                            <textarea id="CoverLetter" name="CoverLetter" class="ak-textarea" rows="4" maxlength="2000" placeholder="Kısaca mesleki deneyiminizden ve hedeflerinizden bahsedebilirsiniz...">@Model?.CoverLetter</textarea>
+                            @Html.ValidationMessageFor(m => m.CoverLetter, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-12 pt-1">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="KvkkConsent" value="true" id="KvkkConsent" @(Model?.KvkkConsent == true ? "checked" : "") required />
+                                <label class="form-check-label small text-muted" for="KvkkConsent" style="line-height: 1.55;">
+                                    <a href="/KVKK" target="_blank" rel="noopener noreferrer" class="text-navy fw-semibold">KVKK Aydınlatma Metni</a> kapsamında kişisel verilerimin ve özgeçmiş bilgilerimin işe alım değerlendirme süreçleri için işlenmesini onaylıyorum.
+                                </label>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.KvkkConsent, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-12 pt-2">
+                            <button type="submit" class="ak-btn ak-btn--navy px-5 py-3">
+                                Başvuruyu Tamamla ve Gönder &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right 5-Column Faculty Selection Pipeline & Standards -->
+            <div class="col-lg-5">
+                <aside class="position-sticky ak-rule-heavy-top pt-3 ps-lg-4" style="top: 96px;">
+                    <span class="ak-kicker mb-1">Seçme ve Değerlendirme</span>
+                    <h2 class="ak-display-md mb-4">Kadroya Katılım Süreci</h2>
+
+                    <div class="d-flex flex-column">
+                        <div class="py-4 ak-rule-bottom">
+                            <div class="d-flex align-items-baseline gap-3 mb-2">
+                                <span class="ak-num fw-bold text-orange">01</span>
+                                <h3 class="h6 fw-bold mb-0" style="font-family: var(--ak-font-display); color: var(--ak-ink);">Özgeçmiş ve Alan Yeterlilik İncelemesi</h3>
+                            </div>
+                            <p class="small text-muted mb-0" style="line-height: 1.65;">İletilen aday dosyaları ilgili zümre başkanlığı ve şube yönetimi tarafından alan deneyimi ve müfredat hakimiyeti doğrultusunda değerlendirilir.</p>
+                        </div>
+
+                        <div class="py-4 ak-rule-bottom">
+                            <div class="d-flex align-items-baseline gap-3 mb-2">
+                                <span class="ak-num fw-bold text-orange">02</span>
+                                <h3 class="h6 fw-bold mb-0" style="font-family: var(--ak-font-display); color: var(--ak-ink);">Yüz Yüze Görüşme ve Örnek Ders</h3>
+                            </div>
+                            <p class="small text-muted mb-0" style="line-height: 1.65;">Ön değerlendirmeyi geçen eğitim kadrosu adayları şube müdürlüğü ve zümre ekibi eşliğinde demo ders ve mülakat sürecine davet edilir.</p>
+                        </div>
+
+                        <div class="py-4 ak-rule-bottom">
+                            <div class="d-flex align-items-baseline gap-3 mb-2">
+                                <span class="ak-num fw-bold text-orange">03</span>
+                                <h3 class="h6 fw-bold mb-0" style="font-family: var(--ak-font-display); color: var(--ak-ink);">Ölçme ve Etüt Koordinasyonu</h3>
+                            </div>
+                            <p class="small text-muted mb-0" style="line-height: 1.65;">Kurum kültürümüz; ders içi disiplinin yanı sıra soru çözüm ofisi sorumluluğu ve düzenli öğrenci kazanım takibini kapsar.</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 mt-2">
+                        <span class="ak-kicker mb-2">Bursa Nilüfer Şubeleri</span>
+                        <ul class="list-unstyled small text-muted mb-0 d-flex flex-column gap-1">
+                            <li>Arena Eşit Ağırlık Şubesi &middot; Üçevler</li>
+                            <li>Arena Fen Şubesi (Sayısal) &middot; Bayraktepe</li>
+                            <li>Arena LGS / Ortaokul Şubesi &middot; Konak</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>

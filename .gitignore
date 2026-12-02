@@ -1,0 +1,73 @@
+# Build and Environment
+bin/
+obj/
+out/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Database & SQLite files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+app_data/
+App_Data/
+
+# User Uploads and Media
+src/ArenaKurs.Web/wwwroot/uploads/*
+!src/ArenaKurs.Web/wwwroot/uploads/.gitkeep
+
+# Sensitive config & Secrets
+appsettings.Production.json
+appsettings.Local.json
+*.pfx
+*.rsa
+
+# System & OS Files
+.DS_Store
+Thumbs.db
+.local/
+Library/
+
+# Additional security rules
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+secrets.json
+appsettings.Development.json
+
+# Deployment and temporary files
+publish/
+artifacts/
+TestResults/
+*.log
+*.zip
+*.bak
+*.pubxml.user
+
+# ASP.NET Core Data Protection Keys
+.aspnet/
+DataProtection-Keys/
+**/DataProtection-Keys/
+
+# User secrets and certificates
+secrets.json
+*.snk
+*.p8
+*.p12
+*.pfx
+*.key
+*.bak

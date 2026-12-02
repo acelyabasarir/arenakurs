@@ -1,0 +1,97 @@
+@model ArenaKurs.Core.Entities.Article
+@{
+    ViewData["Title"] = Model.MetaTitle ?? Model.Title;
+    ViewData["MetaDescription"] = Model.MetaDescription ?? Model.Summary;
+    var relatedArticles = ViewBag.RelatedArticles as List<ArenaKurs.Core.Entities.Article> ?? new();
+}
+
+<section class="bg-white ak-rule-bottom" style="padding-block: clamp(44px, 5.5vw, 72px);">
+    <div class="ak-container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <nav class="ak-crumb" aria-label="İçerik yolu">
+                    <a href="/">Ana Sayfa</a>
+                    <span aria-hidden="true">/</span>
+                    <a href="/Blog">Rehberlik &amp; Blog</a>
+                    <span aria-hidden="true">/</span>
+                    <span>Makale</span>
+                </nav>
+
+                <h1 class="ak-display-lg mb-4">@Model.Title</h1>
+
+                <div class="d-flex flex-wrap align-items-center gap-4 small pt-3 ak-rule-top ak-num" style="color: var(--ak-muted);">
+                    <span><strong style="color: var(--ak-navy);">@(Model.Author?.FullName ?? "Arena Rehberlik Birimi")</strong></span>
+                    <span>@Model.PublishedAt.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("tr-TR"))</span>
+                    <span>@(Model.ReadingTimeMinutes > 0 ? $"{Model.ReadingTimeMinutes} dk okuma" : "5 dk okuma")</span>
+                    <span>@Model.ViewCount görüntülenme</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-white" style="padding-block: clamp(40px, 5vw, 76px);">
+    <div class="ak-container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                @if (!string.IsNullOrEmpty(Model.FeaturedImageUrl))
+                {
+                    <figure class="mb-5 overflow-hidden" style="background: var(--ak-stone);">
+                        <img src="@Model.FeaturedImageUrl"
+                             alt="@Model.Title"
+                             class="w-100"
+                             style="max-height: 480px; object-fit: cover; display: block;"
+                             onerror="this.src='/uploads/sliders/fe9404e5-2375-4b68-a428-b97eab25b732.jpg';" />
+                    </figure>
+                }
+
+                <div class="py-4 mb-4 border-start border-4 ps-4" style="border-color: var(--ak-orange) !important; background: var(--ak-stone);">
+                    <p class="mb-0 fw-semibold" style="color: var(--ak-navy); font-size: 1.08rem; line-height: 1.68;">@Model.Summary</p>
+                </div>
+
+                <div class="article-body mb-5" style="color: var(--ak-ink-soft); font-size: 1.04rem; line-height: 1.88;">
+                    @Html.Raw(Model.Content)
+                </div>
+
+                <!-- Editorial Guidance Note -->
+                <div class="py-4 ak-rule-top ak-rule-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+                    <div>
+                        <div class="fw-bold mb-1" style="color: var(--ak-navy); font-family: var(--ak-font-display);">Arena Rehberlik ve Kariyer Planlama Birimi</div>
+                        <p class="small mb-0" style="color: var(--ak-ink-soft);">Bursa Nilüfer şubelerimizde çalışma programı ve deneme analizi için birebir görüşme planlayabilirsiniz.</p>
+                    </div>
+                    <a href="/Iletisim" class="ak-btn ak-btn--navy flex-shrink-0">Şubeler &amp; İletişim &rarr;</a>
+                </div>
+
+                <div class="mb-5">
+                    <a href="/Blog" class="ak-link-arrow">&larr; Tüm Rehberlik Yazılarına Dön</a>
+                </div>
+
+                @if (relatedArticles.Any())
+                {
+                    <div class="ak-rule-heavy-top pt-4">
+                        <h2 class="h4 fw-bold mb-4" style="font-family: var(--ak-font-display); color: var(--ak-navy);">Diğer Rehberlik Yazıları</h2>
+                        <div class="row g-4">
+                            @foreach (var rel in relatedArticles)
+                            {
+                                <div class="col-md-4">
+                                    <article class="pt-3 ak-rule-top h-100 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="small fw-semibold mb-2 ak-num" style="color: var(--ak-muted);">
+                                                @rel.PublishedAt.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("tr-TR")) &middot; @(rel.ReadingTimeMinutes > 0 ? $"{rel.ReadingTimeMinutes} dk" : "5 dk")
+                                            </div>
+                                            <h3 class="h6 fw-bold mb-2" style="font-family: var(--ak-font-display);">
+                                                <a href="/Blog/@rel.Slug" class="text-decoration-none" style="color: var(--ak-navy);">@rel.Title</a>
+                                            </h3>
+                                            <p class="small mb-3" style="color: var(--ak-ink-soft);">@rel.Summary</p>
+                                        </div>
+                                        <a href="/Blog/@rel.Slug" class="ak-link-arrow" style="color: var(--ak-orange); border-bottom-color: var(--ak-orange);">Devamını Oku &rarr;</a>
+                                    </article>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

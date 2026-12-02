@@ -1,0 +1,82 @@
+@model ArenaKurs.Core.Entities.User
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle - " + Model.Username;
+    var roles = ViewBag.Roles as List<ArenaKurs.Core.Entities.Role> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Kullanıcı Düzenle</h3>
+        <p class="text-muted small mb-0">@Model.Username</p>
+    </div>
+    <a href="/Admin/Users" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="admin-card max-w-800">
+    <form action="/Admin/Users/Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" value="@Model.Id" />
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Kullanıcı Adı (Değiştirilemez)</label>
+                <input type="text" value="@Model.Username" class="form-control rounded-3 bg-light" readonly />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">E-Posta Adresi *</label>
+                <input type="email" name="Email" value="@Model.Email" class="form-control rounded-3" required />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Adı Soyadı *</label>
+                <input type="text" name="FullName" value="@Model.FullName" class="form-control rounded-3" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Telefon Numarası</label>
+                <input type="tel" name="PhoneNumber" value="@Model.PhoneNumber" class="form-control rounded-3" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Yeni Şifre (Boş bırakılırsa değişmez)</label>
+                <input type="password" name="newPassword" class="form-control rounded-3" placeholder="Değiştirmek istemiyorsanız boş bırakın" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Rolü</label>
+                <select name="RoleId" class="form-select rounded-3">
+                    @foreach (var r in roles)
+                    {
+                        <option value="@r.Id" selected="@(Model.RoleId == r.Id ? "selected" : null)">@r.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="actCheck" @(Model.IsActive ? "checked" : "")>
+                    <label class="form-check-label fw-semibold" for="actCheck">Kullanıcı Hesabı Aktif</label>
+                </div>
+            </div>
+            @if (User.HasClaim("IsSuperAdmin", "True"))
+            {
+                <div class="col-md-6">
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" name="IsSuperAdmin" value="true" id="superCheck" @(Model.IsSuperAdmin ? "checked" : "")>
+                        <label class="form-check-label fw-semibold text-danger" for="superCheck">Süper Admin Yetkisi (Tüm kısıtlamaları aşar)</label>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-arena-primary rounded-pill px-5 py-2 fw-bold">
+            <i class="fa-solid fa-save me-1"></i> Güncellemeleri Kaydet
+        </button>
+    </form>
+</div>

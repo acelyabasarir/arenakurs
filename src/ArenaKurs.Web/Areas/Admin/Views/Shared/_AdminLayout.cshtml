@@ -1,0 +1,379 @@
+@using System.Security.Claims
+@inject ArenaKurs.Web.Services.IPermissionService PermissionService
+@{
+    var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    int.TryParse(userIdStr, out var currentUserId);
+    var isSuperAdmin = User.HasClaim("IsSuperAdmin", "True");
+    var userFullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "Yönetici";
+    var userRole = User.FindFirst(ClaimTypes.Role)?.Value ?? "Rol Belirtilmemiş";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " | " : "")Arena Kurs Yönetim Paneli</title>
+    <link rel="icon" type="image/jpeg" href="/images/arena-kurs-logo.jpeg" />
+    <link rel="shortcut icon" href="/images/arena-kurs-logo.jpeg" />
+    <link rel="apple-touch-icon" href="/images/arena-kurs-logo.jpeg" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        :root {
+            --arena-navy: #005C94;
+            --arena-navy-dark: #003e66;
+            --arena-orange: #F38322;
+            --sidebar-bg: #0b1a28;
+            --sidebar-text: #94a3b8;
+            --sidebar-active: #005C94;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1040;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-nav {
+            padding: 1rem 0;
+            list-style: none;
+            margin: 0;
+        }
+
+        .sidebar-heading {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #475569;
+            padding: 0.8rem 1.5rem 0.3rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.65rem 1.5rem;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.88rem;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-link:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .sidebar-link.active {
+            color: #ffffff;
+            background-color: rgba(0, 92, 148, 0.25);
+            border-left-color: var(--arena-orange);
+        }
+
+        /* Top Bar */
+        .admin-header {
+            margin-left: 260px;
+            background: #ffffff;
+            height: 70px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+
+        /* Main Content */
+        .admin-main {
+            margin-left: 260px;
+            padding: clamp(1rem, 2.5vw, 2rem);
+            min-height: calc(100vh - 70px);
+            width: calc(100% - 260px);
+        }
+
+        .admin-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            padding: clamp(1rem, 2vw, 1.75rem);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive Table Standard */
+        .table-responsive {
+            border-radius: 10px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .table-responsive table {
+            min-width: 650px;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 1035;
+        }
+        .sidebar-backdrop.show {
+            display: block;
+        }
+
+        .btn-arena-primary {
+            background-color: var(--arena-navy);
+            border-color: var(--arena-navy);
+            color: #fff;
+        }
+        .btn-arena-primary:hover {
+            background-color: var(--arena-navy-dark);
+            border-color: var(--arena-navy-dark);
+            color: #fff;
+        }
+
+        .btn-arena-accent {
+            background-color: var(--arena-orange);
+            border-color: var(--arena-orange);
+            color: #fff;
+        }
+        .btn-arena-accent:hover {
+            background-color: #d96f13;
+            border-color: #d96f13;
+            color: #fff;
+        }
+
+        @@media (max-width: 991.98px) {
+            .admin-sidebar {
+                margin-left: -260px;
+                box-shadow: none;
+            }
+            .admin-sidebar.show {
+                margin-left: 0;
+                box-shadow: 10px 0 30px rgba(0,0,0,0.3);
+            }
+            .admin-header, .admin-main {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-brand">
+            <div class="bg-white p-1 rounded-2 shadow-sm d-inline-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                <img src="/images/arena-kurs-logo.jpeg" alt="Arena Kurs" height="36" width="36" style="object-fit: contain;" />
+            </div>
+            <div>
+                <span class="fs-5 fw-bold text-white d-block leading-tight">ARENA<span style="color: var(--arena-orange);">PANEL</span></span>
+                <span style="font-size: 0.65rem; color: #94a3b8; font-weight: 600;">YÖNETİM SİSTEMİ</span>
+            </div>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li>
+                <a href="/Admin/Dashboard" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                    <i class="fa-solid fa-gauge" style="color: var(--arena-orange);"></i>
+                    <span>Genel Bakış (Dashboard)</span>
+                </a>
+            </li>
+
+            <li class="sidebar-heading">BURSLULUK YÖNETİMİ</li>
+            <li>
+                <a href="/Admin/Scholarship/Applications" class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Applications" ? "active" : "")">
+                    <i class="fa-solid fa-users-rectangle" style="color: #94a3b8;"></i>
+                    <span>Bursluluk Başvuruları</span>
+                </a>
+            </li>
+            <li>
+                <a href="/Admin/Scholarship/Exams" class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Exams" || ViewContext.RouteData.Values["action"]?.ToString() == "Quotas" ? "active" : "")">
+                    <i class="fa-solid fa-calendar-check" style="color: #94a3b8;"></i>
+                    <span>Bursluluk Sınavları & Kontenjan</span>
+                </a>
+            </li>
+
+            <li class="sidebar-heading">AKADEMİK & İÇERİK</li>
+            <li>
+                <a href="/Admin/CoursePrograms" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CoursePrograms" ? "active" : "")">
+                    <i class="fa-solid fa-graduation-cap" style="color: #94a3b8;"></i>
+                    <span>Kurs Programları</span>
+                </a>
+            </li>
+            <li>
+                <a href="/Admin/Articles" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Articles" ? "active" : "")">
+                    <i class="fa-solid fa-book-open-reader" style="color: #94a3b8;"></i>
+                    <span>Rehberlik & Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="/Admin/Sliders" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Sliders" ? "active" : "")">
+                    <i class="fa-solid fa-images" style="color: #94a3b8;"></i>
+                    <span>Hero Sliderlar</span>
+                </a>
+            </li>
+
+            <li class="sidebar-heading">İLETİŞİM & BAŞVURULAR</li>
+            <li>
+                <a href="/Admin/Callbacks" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Callbacks" ? "active" : "")">
+                    <i class="fa-solid fa-headset" style="color: #94a3b8;"></i>
+                    <span>İletişim & Bilgi Talepleri</span>
+                </a>
+            </li>
+            <li>
+                <a href="/Admin/Alumni" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Alumni" ? "active" : "")">
+                    <i class="fa-solid fa-user-graduate" style="color: #94a3b8;"></i>
+                    <span>Mezunlar Derneği</span>
+                </a>
+            </li>
+            <li>
+                <a href="/Admin/JobApplications" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "JobApplications" ? "active" : "")">
+                    <i class="fa-solid fa-briefcase" style="color: #94a3b8;"></i>
+                    <span>İnsan Kaynakları (İK)</span>
+                </a>
+            </li>
+
+            @if (isSuperAdmin || await PermissionService.CanViewModuleAsync(currentUserId, "SiteSettings"))
+            {
+                <li class="sidebar-heading">SİSTEM & AYARLAR</li>
+                <li>
+                    <a href="/Admin/SiteSettings" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SiteSettings" ? "active" : "")">
+                        <i class="fa-solid fa-sliders text-secondary"></i>
+                        <span>Site & İletişim Ayarları</span>
+                    </a>
+                </li>
+            }
+
+            @if (isSuperAdmin || await PermissionService.CanViewModuleAsync(currentUserId, "Users"))
+            {
+                <li>
+                    <a href="/Admin/Users" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "active" : "")">
+                        <i class="fa-solid fa-user-gear text-secondary"></i>
+                        <span>Kullanıcılar & Roller</span>
+                    </a>
+                </li>
+            }
+
+            @if (isSuperAdmin || await PermissionService.CanViewModuleAsync(currentUserId, "AdminLogs"))
+            {
+                <li>
+                    <a href="/Admin/AdminLogs" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminLogs" ? "active" : "")">
+                        <i class="fa-solid fa-clock-rotate-left text-secondary"></i>
+                        <span>Denetim Günlüğü (Logs)</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </aside>
+
+    <!-- Sidebar Backdrop for Mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleAdminSidebar()"></div>
+
+    <!-- Top Header -->
+    <header class="admin-header">
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" onclick="toggleAdminSidebar()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="/" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">
+                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Web Sitesine Git
+            </a>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <div class="text-end d-none d-sm-block">
+                <div class="fw-bold small text-dark">@userFullName</div>
+                <span class="badge @(isSuperAdmin ? "bg-danger" : "bg-primary") small" style="font-size: 0.65rem;">
+                    @userRole
+                </span>
+            </div>
+
+            <form action="/Admin/Auth/Logout" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold">
+                    <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Çıkış Yap
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <!-- Toast Alerts -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm border-0 d-flex align-items-center gap-3 mb-4" role="alert">
+                <i class="fa-solid fa-circle-check fs-4 text-success"></i>
+                <div>@TempData["Success"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm border-0 d-flex align-items-center gap-3 mb-4" role="alert">
+                <i class="fa-solid fa-triangle-exclamation fs-4 text-danger"></i>
+                <div>@TempData["Error"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleAdminSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (sidebar) sidebar.classList.toggle('show');
+            if (backdrop) backdrop.classList.toggle('show');
+        }
+    </script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

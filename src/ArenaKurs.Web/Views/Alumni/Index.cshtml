@@ -1,0 +1,229 @@
+@model ArenaKurs.Web.Models.AlumniApplicationInputModel
+@{
+    ViewData["Title"] = "Mezunlar Derneği";
+}
+
+<!-- Corporate Navy Alumni Monograph Hero -->
+<section style="background-color: var(--ak-navy); color: #FFFFFF; padding-block: clamp(48px, 6vw, 84px); border-bottom: 3px solid var(--ak-orange);">
+    <div class="ak-container">
+        <nav class="ak-crumb ak-crumb--light" aria-label="İçerik yolu">
+            <a href="/">Ana Sayfa</a>
+            <span aria-hidden="true">/</span>
+            <span>Mezunlar Derneği</span>
+        </nav>
+
+        <div class="row g-5 align-items-end pb-5">
+            <div class="col-lg-8">
+                <span class="ak-kicker ak-kicker--accent">Mezun Ağı ve Dayanışma Platformu</span>
+                <h1 class="ak-display-xl text-white mb-3">
+                    Mezuniyetle Bitmeyen Bir Yolculuk
+                </h1>
+                <p class="mb-0" style="color: rgba(255,255,255,0.88); font-size: 1.08rem; line-height: 1.68; max-width: 660px;">
+                    Arena Kurs çatısı altında sınav hazırlık sürecini tamamlayıp yükseköğretim ve meslek hayatına adım atan tüm mezunlarımızla bağımızı diri tutuyor, ortak deneyim ve dayanışma ağımızı büyütüyoruz.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="#mezun-kayit" class="ak-btn ak-btn--accent">
+                    Mezun Kaydı Oluştur &darr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Horizontal 4-Column Hairline Timeline -->
+        <div class="al-pillars pt-4" style="border-top: 1px solid var(--ak-rule-dark);">
+            <article class="al-pillar">
+                <span class="al-pillar-num ak-num">01</span>
+                <h2 class="h6 fw-bold text-white mb-2" style="font-family: var(--ak-font-display);">Topluluğun Amacı</h2>
+                <p class="small mb-0" style="color: rgba(255,255,255,0.86); line-height: 1.6;">Farklı dönemlerde kurumumuzda eğitim almış öğrencilerimizi ortak bir iletişim ağında buluşturarak mezuniyet sonrasında da kalıcı bir aidiyet zemini oluşturmak.</p>
+            </article>
+            <article class="al-pillar">
+                <span class="al-pillar-num ak-num">02</span>
+                <h2 class="h6 fw-bold text-white mb-2" style="font-family: var(--ak-font-display);">Akademik Dayanışma</h2>
+                <p class="small mb-0" style="color: rgba(255,255,255,0.86); line-height: 1.6;">Üniversite tercihi, fakülte yaşamı ve kariyer planlaması süreçlerinde mezunlarımızın birikimini aday öğrencilerimizle paylaşmasını kolaylaştırmak.</p>
+            </article>
+            <article class="al-pillar">
+                <span class="al-pillar-num ak-num">03</span>
+                <h2 class="h6 fw-bold text-white mb-2" style="font-family: var(--ak-font-display);">Mezunlar Arası Bağ</h2>
+                <p class="small mb-0" style="color: rgba(255,255,255,0.86); line-height: 1.6;">Aynı üniversite veya bölümde okuyan mezunlarımızın mesleki buluşmalar ve söyleşiler aracılığıyla temas kurmasını sağlamak.</p>
+            </article>
+            <article class="al-pillar">
+                <span class="al-pillar-num ak-num">04</span>
+                <h2 class="h6 fw-bold text-white mb-2" style="font-family: var(--ak-font-display);">Kurum İletişimi</h2>
+                <p class="small mb-0" style="color: rgba(255,255,255,0.86); line-height: 1.6;">Güncel mezun kayıtlarımız sayesinde kariyer günleri, mezun buluşmaları ve kurumsal etkinliklere doğrudan davet süreçlerini yürütmek.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- Registry Section on Clean White Paper -->
+<section id="mezun-kayit" class="bg-white" style="padding-block: clamp(52px, 6.5vw, 96px); scroll-margin-top: 84px;">
+    <div class="ak-container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-4">
+                <div class="position-sticky ak-rule-heavy-top pt-4" style="top: 96px;">
+                    <span class="ak-kicker mb-1">Üyelik Kaydı</span>
+                    <h2 class="ak-display-md mb-3">Mezun Bilgi Formu</h2>
+                    <p class="small text-muted mb-4" style="line-height: 1.68;">
+                        Arena Kurs mezunuysanız bilgilerinizi ileterek iletişim kayıtlarımıza katılabilirsiniz. Tüm alanların doğru girilmesi mezun etkinlikleri için koordinasyonu hızlandırır.
+                    </p>
+
+                    <div class="py-4 ak-rule-top ak-rule-bottom mb-4">
+                        <div class="small fw-bold text-navy mb-1" style="font-family: var(--ak-font-display);">Veri Gizliliği</div>
+                        <p class="small text-muted mb-0" style="line-height: 1.6;">
+                            Paylaştığınız eğitim ve iletişim bilgileri yalnızca Mezunlar Derneği iletişim ve etkinlik koordinasyonu amacıyla kurum veri tabanında muhafaza edilir.
+                        </p>
+                    </div>
+
+                    <div class="pt-2">
+                        <img src="/images/arena-kurs-logo.jpeg" alt="Arena Eğitim Kurumları" height="44" style="object-fit: contain;" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                @if (TempData["AlumniSuccess"] is string successMessage)
+                {
+                    <div class="alert alert-success border-0 border-start border-4 border-success mb-4" role="status" style="background: #ECFDF5; color: #065F46; border-radius: 2px;">
+                        @successMessage
+                    </div>
+                }
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger border-0 border-start border-4 border-danger mb-4" role="alert" style="background: #FEF2F2; color: #991B1B; border-radius: 2px;">
+                        @Html.ValidationSummary(false, "Lütfen formdaki eksikleri veya hataları kontrol edin:")
+                    </div>
+                }
+
+                <form action="/MezunlarDernegi#mezun-kayit" method="post" novalidate class="ak-rule-heavy-top pt-4">
+                    @Html.AntiForgeryToken()
+
+                    <div class="ak-hp" aria-hidden="true">
+                        <label for="Website">Web Sitesi</label>
+                        <input type="text" id="Website" name="Website" value="@Model?.Website" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-8">
+                            <label class="ak-field-label" for="FullName">Ad Soyad *</label>
+                            <input class="ak-input ak-input--underlined" type="text" id="FullName" name="FullName" value="@Model?.FullName" maxlength="120" required placeholder="Adınız ve soyadınız" />
+                            @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="ak-field-label" for="GraduationYear">Mezuniyet Yılı *</label>
+                            <input class="ak-input ak-input--underlined ak-num" type="number" id="GraduationYear" name="GraduationYear" value="@(Model?.GraduationYear > 0 ? Model.GraduationYear : 2024)" min="1995" max="2030" required />
+                            @Html.ValidationMessageFor(m => m.GraduationYear, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="University">Üniversite *</label>
+                            <input class="ak-input ak-input--underlined" type="text" id="University" name="University" value="@Model?.University" maxlength="180" required placeholder="Örn: İstanbul Teknik Üniversitesi" />
+                            @Html.ValidationMessageFor(m => m.University, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="Department">Bölüm *</label>
+                            <input class="ak-input ak-input--underlined" type="text" id="Department" name="Department" value="@Model?.Department" maxlength="110" required placeholder="Örn: Bilgisayar Mühendisliği" />
+                            @Html.ValidationMessageFor(m => m.Department, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="PhoneNumber">Telefon *</label>
+                            <input class="ak-input ak-input--underlined" type="tel" id="PhoneNumber" name="PhoneNumber" value="@Model?.PhoneNumber" maxlength="30" required placeholder="05XX XXX XX XX" />
+                            @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="ak-field-label" for="Email">E-posta *</label>
+                            <input class="ak-input ak-input--underlined" type="email" id="Email" name="Email" value="@Model?.Email" maxlength="120" required placeholder="ornek@eposta.com" />
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-12">
+                            <label class="ak-field-label" for="Message">Mesaj (Opsiyonel)</label>
+                            <textarea class="ak-input" id="Message" name="Message" rows="4" maxlength="1500" placeholder="Mevcut kariyer/akademik durumunuz veya iletmek istediğiniz not...">@Model?.Message</textarea>
+                            @Html.ValidationMessageFor(m => m.Message, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="KvkkConsent" name="KvkkConsent" value="true" @(Model?.KvkkConsent == true ? "checked" : "") required />
+                                <label class="form-check-label small text-muted" for="KvkkConsent" style="line-height: 1.55;">
+                                    <a href="/KVKK" target="_blank" rel="noopener noreferrer" class="text-navy fw-semibold">KVKK Aydınlatma Metni</a> kapsamında kişisel verilerimin Mezunlar Derneği iletişim ve etkinlik süreçleri için işlenmesini onaylıyorum.
+                                </label>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.KvkkConsent, "", new { @class = "text-danger small d-block mt-1" })
+                        </div>
+
+                        <div class="col-12 pt-2">
+                            <button type="submit" class="ak-btn ak-btn--navy px-5 py-3">
+                                Mezun Başvurusunu Gönder &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .al-pillars {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 28px;
+        }
+
+        .al-pillar {
+            padding-right: 16px;
+            border-right: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .al-pillar:last-child {
+            border-right: none;
+            padding-right: 0;
+        }
+
+        .al-pillar-num {
+            display: block;
+            font-family: var(--ak-font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--ak-orange);
+            margin-bottom: 10px;
+        }
+
+        @@media (max-width: 991px) {
+            .al-pillars {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 24px;
+            }
+            .al-pillar {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+                padding-right: 0;
+                padding-bottom: 20px;
+            }
+            .al-pillar:nth-last-child(-n+2) {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+        }
+
+        @@media (max-width: 575px) {
+            .al-pillars {
+                grid-template-columns: 1fr;
+            }
+            .al-pillar:nth-last-child(-n+2) {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+                padding-bottom: 20px;
+            }
+            .al-pillar:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+        }
+    </style>
+}

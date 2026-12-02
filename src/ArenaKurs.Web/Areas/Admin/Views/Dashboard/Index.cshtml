@@ -1,0 +1,248 @@
+@{
+    ViewData["Title"] = "Yönetim Paneli Genel Bakış";
+    var pendingCallbacks = ViewBag.PendingCallbacksList as List<ArenaKurs.Core.Entities.CallbackRequest> ?? new();
+    var recentScholarships = ViewBag.RecentScholarshipsList as List<ArenaKurs.Core.Entities.ScholarshipApplication> ?? new();
+    var recentLogs = ViewBag.RecentLogsList as List<ArenaKurs.Core.Entities.AdminLog> ?? new();
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Yönetim Paneli</h3>
+        <p class="text-muted small mb-0">Arena Kurs web sitesi, bursluluk başvuruları, mezun topluluğu ve öğrenci iletişim merkezi.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/Admin/Scholarship/CreateExam" class="btn btn-arena-accent btn-sm rounded-pill px-3 fw-bold">
+            <i class="fa-solid fa-plus me-1"></i> Yeni Bursluluk Sınavı
+        </a>
+        <a href="/Admin/Articles/Create" class="btn btn-arena-primary btn-sm rounded-pill px-3 fw-bold">
+            <i class="fa-solid fa-pen-nib me-1"></i> Yeni Blog Yazısı
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-2">
+        <div class="admin-card p-3 h-100 border-start border-4" style="border-left-color: var(--arena-navy) !important;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small d-block">Bursluluk Başvuru</span>
+                    <span class="fs-4 fw-bold text-navy">@ViewBag.TotalScholarshipApps</span>
+                </div>
+                <div style="width: 38px; height: 38px; background: rgba(0, 92, 148, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--arena-navy);">
+                    <i class="fa-solid fa-users-rectangle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="admin-card p-3 h-100 border-start border-4" style="border-left-color: var(--arena-orange) !important;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small d-block">Bekleyen İletişim</span>
+                    <span class="fs-4 fw-bold" style="color: var(--arena-orange);">@ViewBag.PendingCallbacks</span>
+                </div>
+                <div style="width: 38px; height: 38px; background: rgba(243, 131, 34, 0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--arena-orange);">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="admin-card p-3 h-100 border-start border-4" style="border-left-color: var(--arena-navy) !important;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small d-block">Kurs Programı</span>
+                    <span class="fs-4 fw-bold text-navy">@ViewBag.TotalPrograms</span>
+                </div>
+                <div style="width: 38px; height: 38px; background: rgba(0, 92, 148, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--arena-navy);">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="admin-card p-3 h-100 border-start border-4" style="border-left-color: var(--arena-orange) !important;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small d-block">Mezunlar Derneği</span>
+                    <span class="fs-4 fw-bold text-navy">@ViewBag.TotalAlumniApps</span>
+                </div>
+                <div style="width: 38px; height: 38px; background: rgba(243, 131, 34, 0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--arena-orange);">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="admin-card p-3 h-100 border-start border-4" style="border-left-color: var(--arena-navy) !important;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small d-block">İK Başvuruları</span>
+                    <span class="fs-4 fw-bold text-navy">@ViewBag.TotalJobApps</span>
+                </div>
+                <div style="width: 38px; height: 38px; background: rgba(0, 92, 148, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--arena-navy);">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="admin-card p-3 h-100 border-start border-4" style="border-left-color: #64748b !important;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small d-block">Rehberlik & Blog</span>
+                    <span class="fs-4 fw-bold text-navy">@ViewBag.TotalArticles</span>
+                </div>
+                <div style="width: 38px; height: 38px; background: rgba(100, 116, 139, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #475569;">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Pending Callback Requests -->
+    <div class="col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-navy mb-0">
+                    <i class="fa-solid fa-headset me-2" style="color: var(--arena-orange);"></i> Bekleyen İletişim & Bilgi Talepleri
+                </h5>
+                <a href="/Admin/Callbacks" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">Tümünü Gör</a>
+            </div>
+
+            @if (pendingCallbacks.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ad Soyad</th>
+                                <th>Telefon</th>
+                                <th>Konu</th>
+                                <th>Tarih</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cb in pendingCallbacks)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-navy">@cb.FullName</td>
+                                    <td><a href="tel:@cb.PhoneNumber" class="text-decoration-none">@cb.PhoneNumber</a></td>
+                                    <td><span class="badge bg-light text-dark border">@cb.GradeLevel</span></td>
+                                    <td class="text-muted">@cb.CreatedAt.ToString("dd.MM HH:mm")</td>
+                                    <td class="text-end">
+                                        <a href="/Admin/Callbacks" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            İncele
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4 text-muted small">
+                    Şu anda bekleyen yeni iletişim talebi bulunmamaktadır.
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Recent Scholarship Applications -->
+    <div class="col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-navy mb-0">
+                    <i class="fa-solid fa-users-rectangle me-2" style="color: var(--arena-navy);"></i> Son Bursluluk Başvuruları
+                </h5>
+                <a href="/Admin/Scholarship/Applications" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">Tümünü Gör</a>
+            </div>
+
+            @if (recentScholarships.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Kod</th>
+                                <th>Öğrenci Adı</th>
+                                <th>Sınıf</th>
+                                <th>Seans</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var app in recentScholarships)
+                            {
+                                <tr>
+                                    <td><span class="badge bg-light text-navy border fw-bold">@app.ApplicationCode</span></td>
+                                    <td class="fw-bold">@app.StudentFullName</td>
+                                    <td>@app.CurrentGrade. Sınıf</td>
+                                    <td class="text-muted">@app.SelectedSession</td>
+                                    <td>
+                                        <span class="badge bg-light text-navy border">
+                                            @app.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4 text-muted small">
+                    Henüz kayıtlı bursluluk başvurusu bulunmamaktadır.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Recent Admin Logs -->
+<div class="admin-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-navy mb-0">
+            <i class="fa-solid fa-clock-rotate-left text-secondary me-2"></i> Son Yönetici Hareketleri (Denetim Günlüğü)
+        </h5>
+        <a href="/Admin/AdminLogs" class="btn btn-outline-secondary btn-sm rounded-pill fw-semibold">Tüm Loglar</a>
+    </div>
+
+    @if (recentLogs.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Kullanıcı</th>
+                        <th>İşlem</th>
+                        <th>Modül</th>
+                        <th>Açıklama</th>
+                        <th>IP Adresi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in recentLogs)
+                    {
+                        <tr>
+                            <td class="text-muted">@log.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                            <td class="fw-bold text-navy">@(log.User?.Username ?? "Sistem")</td>
+                            <td><span class="badge bg-light text-dark border">@log.Action</span></td>
+                            <td><span class="badge bg-light text-secondary border">@log.ModuleName</span></td>
+                            <td>@log.Details</td>
+                            <td class="text-muted font-monospace" style="font-size: 0.75rem;">@log.IpAddress</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

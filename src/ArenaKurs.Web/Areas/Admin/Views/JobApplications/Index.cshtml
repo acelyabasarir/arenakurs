@@ -1,0 +1,146 @@
+@model List<ArenaKurs.Core.Entities.JobApplication>
+@{
+    ViewData["Title"] = "İnsan Kaynakları Başvuruları";
+    var positions = ViewBag.Positions as List<string> ?? new List<string>();
+    var selectedStatus = ViewBag.SelectedStatus as string;
+    var selectedPosition = ViewBag.SelectedPosition as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">İnsan Kaynakları Başvuruları</h3>
+        <p class="text-muted small mb-0">Öğretmen, PDR ve idari personel aday özgeçmişleri.</p>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+        <i class="fa-solid fa-check-circle me-1"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Filters -->
+<div class="admin-card mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-6">
+            <div class="d-flex flex-wrap gap-1">
+                <a href="/Admin/JobApplications" class="btn btn-sm rounded-pill @(string.IsNullOrEmpty(selectedStatus) ? "btn-arena-primary" : "btn-light border")">
+                    Tümü (@Model.Count)
+                </a>
+                <a href="/Admin/JobApplications?status=Yeni" class="btn btn-sm rounded-pill @(selectedStatus == "Yeni" ? "btn-arena-primary" : "btn-light border")">
+                    Yeni
+                </a>
+                <a href="/Admin/JobApplications?status=İncelendi" class="btn btn-sm rounded-pill @(selectedStatus == "İncelendi" ? "btn-arena-primary" : "btn-light border")">
+                    İncelendi
+                </a>
+                <a href="/Admin/JobApplications?status=Mülakata Çağrıldı" class="btn btn-sm rounded-pill @(selectedStatus == "Mülakata Çağrıldı" ? "btn-arena-primary" : "btn-light border")">
+                    Mülakata Çağrıldı
+                </a>
+                <a href="/Admin/JobApplications?status=Olumlu" class="btn btn-sm rounded-pill @(selectedStatus == "Olumlu" ? "btn-arena-primary" : "btn-light border")">
+                    Olumlu
+                </a>
+            </div>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <select class="form-select form-select-sm d-inline-block w-auto rounded-pill" onchange="location.href='/Admin/JobApplications?position=' + encodeURIComponent(this.value)">
+                <option value="" selected="@(string.IsNullOrEmpty(selectedPosition))">Tüm Branşlar / Pozisyonlar</option>
+                @foreach (var pos in positions)
+                {
+                    <option value="@pos" selected="@(selectedPosition == pos)">@pos</option>
+                }
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Aday Adı Soyadı</th>
+                    <th>Branş / Pozisyon</th>
+                    <th>Tercih Şube</th>
+                    <th>Deneyim</th>
+                    <th>Öğrenim</th>
+                    <th>Başvuru Tarihi</th>
+                    <th>CV</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">
+                            Seçilen kriterlere uygun başvuru bulunmamaktadır.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-navy">@item.FullName</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">@item.PhoneNumber | @item.Email</div>
+                        </td>
+                        <td><span class="badge bg-light text-navy border">@item.Position</span></td>
+                        <td><span class="badge bg-light text-secondary border">@item.PreferredBranch</span></td>
+                        <td>@item.ExperienceYears</td>
+                        <td>@item.EducationLevel</td>
+                        <td>@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.CvFilePath))
+                            {
+                                <a href="@item.CvFilePath" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0" style="font-size: 0.75rem;">
+                                    <i class="fa-solid fa-file-pdf me-1 text-danger"></i> CV İndir
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Yok</span>
+                            }
+                        </td>
+                        <td>
+                            @switch (item.Status)
+                            {
+                                case "Yeni":
+                                    <span class="badge bg-orange text-white">Yeni</span>
+                                    break;
+                                case "İncelendi":
+                                    <span class="badge bg-info text-dark">İncelendi</span>
+                                    break;
+                                case "Mülakata Çağrıldı":
+                                    <span class="badge bg-primary">Mülakata Çağrıldı</span>
+                                    break;
+                                case "Olumlu":
+                                    <span class="badge bg-success">Olumlu</span>
+                                    break;
+                                case "Olumsuz":
+                                    <span class="badge bg-danger">Olumsuz</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-secondary">@item.Status</span>
+                                    break;
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a href="/Admin/JobApplications/Detail/@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                İncele
+                            </a>
+                            <form action="/Admin/JobApplications/Delete/@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu başvuruyu silmek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

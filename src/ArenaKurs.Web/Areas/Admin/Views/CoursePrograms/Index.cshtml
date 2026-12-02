@@ -1,0 +1,75 @@
+@model List<ArenaKurs.Core.Entities.CourseProgram>
+@{
+    ViewData["Title"] = "Kurs Programları Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Kurs Programları</h3>
+        <p class="text-muted small mb-0">YKS, LGS, Ara Sınıf ve Deneme Kulübü müfredatları.</p>
+    </div>
+    <a href="/Admin/CoursePrograms/Create" class="btn btn-arena-primary rounded-pill px-4 fw-bold">
+        <i class="fa-solid fa-plus me-1"></i> Yeni Program Ekle
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Sıra</th>
+                    <th>Program Adı</th>
+                    <th>Kategori</th>
+                    <th>Hedef Kitle</th>
+                    <th>Ders Saati</th>
+                    <th>Rozet</th>
+                    <th>Öne Çıkan</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">@item.DisplayOrder</span></td>
+                        <td class="fw-bold text-navy">
+                            @item.Title
+                            <div class="text-muted small font-monospace">/Programlar/@item.Slug</div>
+                        </td>
+                        <td><span class="badge bg-navy">@item.Category</span></td>
+                        <td>@item.TargetAudience</td>
+                        <td>@(item.WeeklyHours ?? "-")</td>
+                        <td><span class="badge bg-orange text-white">@(item.Badge ?? "-")</span></td>
+                        <td>@(item.IsFeatured ? "Evet" : "Hayır")</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Pasif</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a href="/Programlar/@item.Slug" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-2" title="Sitede Gör">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                            <a href="/Admin/CoursePrograms/Edit/@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                Düzenle
+                            </a>
+                            <form action="/Admin/CoursePrograms/Delete/@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu programı silmek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

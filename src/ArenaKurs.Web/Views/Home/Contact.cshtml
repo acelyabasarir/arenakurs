@@ -1,0 +1,465 @@
+@model ArenaKurs.Web.Models.ContactFormViewModel
+@{
+    ViewData["Title"] = "İletişim ve Şubelerimiz";
+    var settings = ViewBag.Settings as Dictionary<string, string> ?? new Dictionary<string, string>();
+    string GetSetting(string key, string fallback) =>
+        settings.TryGetValue(key, out var val) && !string.IsNullOrWhiteSpace(val) ? val : fallback;
+
+    string ToTelHref(string phone)
+    {
+        var digits = new string(phone.Where(char.IsDigit).ToArray());
+        if (digits.StartsWith("0"))
+            digits = "9" + digits;
+        else if (!digits.StartsWith("90") && digits.Length == 10)
+            digits = "90" + digits;
+        return "tel:+" + digits;
+    }
+
+    string ToWhatsAppHref(string phone)
+    {
+        var digits = new string(phone.Where(char.IsDigit).ToArray());
+        if (digits.StartsWith("0"))
+            digits = "9" + digits;
+        else if (!digits.StartsWith("90") && digits.Length == 10)
+            digits = "90" + digits;
+        return "https://wa.me/" + digits;
+    }
+
+    var email = GetSetting("Email", "bursa@arenakurs.com");
+    var whatsappRaw = GetSetting("WhatsApp", "05025022197");
+    var workingHours = GetSetting("WorkingHours", "09:00 - 19:30");
+    var instagramUrl = GetSetting("InstagramUrl", "https://instagram.com/arenakursbursa");
+    var youtubeUrl = GetSetting("YoutubeUrl", "https://youtube.com/arenakursbursa");
+
+    var branchEaName = GetSetting("BranchEaName", "Arena Eşit Ağırlık Şubesi");
+    var branchEaAddress = GetSetting("BranchEaAddress", "Üçevler Mah. Ritim Sk. No:12 Ofismer 2 İş Merkezi, Nilüfer / Bursa");
+    var branchEaPhone = GetSetting("BranchEaPhone", "(0224) 502 21 97");
+    var branchEaHours = GetSetting("BranchEaHours", workingHours);
+
+    var branchFenName = GetSetting("BranchFenName", "Arena Fen Şubesi (Sayısal)");
+    var branchFenAddress = GetSetting("BranchFenAddress", "Bayraktepe Sk. No:17, Nilüfer / Bursa");
+    var branchFenPhone = GetSetting("BranchFenPhone", "(0224) 502 92 22");
+    var branchFenHours = GetSetting("BranchFenHours", workingHours);
+
+    var branchLgsName = GetSetting("BranchLgsName", "Arena LGS / Ortaokul Şubesi");
+    var branchLgsAddress = GetSetting("BranchLgsAddress", "Konak Mah. Kuşburnu Sokak No:2, Nilüfer / Bursa");
+    var branchLgsPhone = GetSetting("BranchLgsPhone", "(0224) 451 27 36");
+    var branchLgsHours = GetSetting("BranchLgsHours", workingHours);
+
+    var branches = new[]
+    {
+        new
+        {
+            Key = "ea",
+            Code = "01",
+            Name = branchEaName,
+            Address = branchEaAddress,
+            Phone = branchEaPhone,
+            TelHref = ToTelHref(branchEaPhone),
+            Hours = branchEaHours,
+            Scope = "YKS Eşit Ağırlık · Sözel · YDT · Ara Sınıflar",
+            EmbedUrl = $"https://maps.google.com/maps?q={Uri.EscapeDataString(branchEaAddress)}&t=&z=16&ie=UTF8&iwloc=&output=embed",
+            DirectionsUrl = $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(branchEaAddress)}"
+        },
+        new
+        {
+            Key = "say",
+            Code = "02",
+            Name = branchFenName,
+            Address = branchFenAddress,
+            Phone = branchFenPhone,
+            TelHref = ToTelHref(branchFenPhone),
+            Hours = branchFenHours,
+            Scope = "YKS Sayısal · Fen Bilimleri · Mezun Grupları",
+            EmbedUrl = $"https://maps.google.com/maps?q={Uri.EscapeDataString(branchFenAddress)}&t=&z=16&ie=UTF8&iwloc=&output=embed",
+            DirectionsUrl = $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(branchFenAddress)}"
+        },
+        new
+        {
+            Key = "lgs",
+            Code = "03",
+            Name = branchLgsName,
+            Address = branchLgsAddress,
+            Phone = branchLgsPhone,
+            TelHref = ToTelHref(branchLgsPhone),
+            Hours = branchLgsHours,
+            Scope = "8. Sınıf LGS · 5-6-7. Sınıf Ortaokul Temel Eğitim",
+            EmbedUrl = $"https://maps.google.com/maps?q={Uri.EscapeDataString(branchLgsAddress)}&t=&z=16&ie=UTF8&iwloc=&output=embed",
+            DirectionsUrl = $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(branchLgsAddress)}"
+        }
+    };
+
+    var subjects = new[]
+    {
+        "Genel Bilgi ve Kayıt Görüşmesi",
+        "YKS Hazırlık Programları",
+        "LGS & Ortaokul Programları",
+        "Bursluluk Sınavı Bilgilendirme",
+        "Rehberlik ve Ölçme Değerlendirme",
+        "Diğer Talepler"
+    };
+}
+
+<!-- Contact Header + Direct Channel Strip -->
+<section class="bg-white ak-rule-bottom pt-5 pb-0">
+    <div class="ak-container">
+        <nav class="ak-crumb" aria-label="İçerik yolu">
+            <a href="/">Ana Sayfa</a>
+            <span aria-hidden="true">/</span>
+            <span>İletişim</span>
+        </nav>
+
+        <div class="row g-5 align-items-end pb-5">
+            <div class="col-lg-7">
+                <span class="ak-kicker ak-kicker--accent">Bursa Nilüfer Şubeleri</span>
+                <h1 class="ak-display-xl mb-3">İletişim Merkezi</h1>
+                <p class="ak-lead mb-0" style="max-width: 620px;">
+                    Üç ihtisaslaşmış şubemizin konum ve telefon bilgilerine ulaşabilir, harita üzerinden şube seçebilir veya doğrudan mesaj gönderebilirsiniz.
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <div class="ct-channels-grid ak-rule-top pt-3">
+                    <div>
+                        <span class="ak-kicker mb-1">Kurumsal E-Posta</span>
+                        <a class="fw-bold text-navy text-decoration-none d-block" href="mailto:@email">@email</a>
+                    </div>
+                    <div>
+                        <span class="ak-kicker mb-1">WhatsApp Danışma</span>
+                        <a class="fw-bold text-navy text-decoration-none d-block" href="@ToWhatsAppHref(whatsappRaw)" target="_blank" rel="noopener noreferrer">WhatsApp ile Yazın &#8599;</a>
+                    </div>
+                    <div>
+                        <span class="ak-kicker mb-1">Çalışma Saatleri</span>
+                        <span class="fw-semibold text-navy ak-num">@workingHours</span>
+                    </div>
+                    <div>
+                        <span class="ak-kicker mb-1">Sosyal Medya</span>
+                        <div class="d-flex gap-3">
+                            <a class="fw-bold text-navy text-decoration-none" href="@instagramUrl" target="_blank" rel="noopener noreferrer">Instagram</a>
+                            <a class="fw-bold text-navy text-decoration-none" href="@youtubeUrl" target="_blank" rel="noopener noreferrer">YouTube</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3-Campus Hairline Switcher Strip (Zero Rounded Cards) -->
+        <div class="ct-campus-rail ak-rule-top" role="tablist" aria-label="Arena Kurs Şubeleri">
+            @for (var i = 0; i < branches.Length; i++)
+            {
+                var branch = branches[i];
+                var isFirst = i == 0;
+                <div class="ct-campus-col @(isFirst ? "is-active" : "")"
+                     role="tab"
+                     tabindex="0"
+                     aria-selected="@(isFirst ? "true" : "false")"
+                     data-branch-key="@branch.Key"
+                     data-branch-name="@branch.Name"
+                     data-branch-addr="@branch.Address"
+                     data-branch-embed="@branch.EmbedUrl"
+                     data-branch-directions="@branch.DirectionsUrl">
+                    <div class="d-flex justify-content-between align-items-baseline mb-2">
+                        <span class="ak-num fw-bold text-orange small">ŞUBE @branch.Code</span>
+                        <span class="ct-campus-active-flag">Haritada Aktif</span>
+                    </div>
+                    <h2 class="h5 fw-bold mb-1" style="font-family: var(--ak-font-display); color: var(--ak-ink);">@branch.Name</h2>
+                    <div class="small fw-semibold mb-2" style="color: var(--ak-navy);">@branch.Scope</div>
+                    <p class="small text-muted mb-3" style="line-height: 1.55;">@branch.Address</p>
+                    <div class="d-flex justify-content-between align-items-center small pt-2 ak-rule-top">
+                        <a class="fw-bold text-navy text-decoration-none ak-num" href="@branch.TelHref" onclick="event.stopPropagation();">@branch.Phone</a>
+                        <span class="text-muted ak-num">@branch.Hours</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Spatial Map & Architectural Dispatch Form -->
+<section style="background: var(--ak-stone); padding-block: clamp(44px, 5.5vw, 80px);">
+    <div class="ak-container">
+        <div class="row g-5 align-items-stretch">
+            <!-- Left 7 Columns: Atlas & Directions -->
+            <div class="col-lg-7 d-flex flex-column">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 pb-3 ak-rule-heavy-top pt-3 mb-3">
+                    <div>
+                        <span class="ak-kicker mb-1">Seçili Konum</span>
+                        <h2 id="activeBranchTitle" class="h4 fw-bold mb-1" style="font-family: var(--ak-font-display);">@branches[0].Name</h2>
+                        <p id="activeBranchAddr" class="small text-muted mb-0">@branches[0].Address</p>
+                    </div>
+                    <a id="btnMapDirections"
+                       class="ak-btn ak-btn--navy"
+                       href="@branches[0].DirectionsUrl"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Yol Tarifi Al &#8599;
+                    </a>
+                </div>
+
+                <div class="ct-map-frame-wrap">
+                    <iframe id="branchMapFrame"
+                            class="ct-map-frame"
+                            src="@branches[0].EmbedUrl"
+                            title="Arena Kurs Şube Konumu"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <!-- Right 5 Columns: Dispatch Message Ledger -->
+            <div class="col-lg-5" id="iletisim-formu" style="scroll-margin-top: 90px;">
+                <div class="bg-white p-4 p-md-5 ak-rule-heavy-top h-100" style="border-top-color: var(--ak-orange) !important;">
+                    <span class="ak-kicker ak-kicker--accent mb-1">Bilgi &amp; Görüşme Talebi</span>
+                    <h2 class="ak-display-md mb-2">Bize Mesaj Gönderin</h2>
+                    <p class="small text-muted mb-4" style="line-height: 1.6;">
+                        Programlarımız ve kayıt görüşmeleri için form üzerinden talebinizi iletin; seçtiğiniz şube danışmanımız size dönüş yapsın.
+                    </p>
+
+                    @if (TempData["ContactSuccess"] is string contactSuccess)
+                    {
+                        <div class="alert alert-success border-0 border-start border-4 border-success mb-3 small" role="status" style="background: #ECFDF5; color: #065F46; border-radius: 2px;">
+                            @contactSuccess
+                        </div>
+                    }
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger border-0 border-start border-4 border-danger mb-3 small" role="alert" style="background: #FEF2F2; color: #991B1B; border-radius: 2px;">
+                            @Html.ValidationSummary(false, "Lütfen formdaki alanları kontrol edin:")
+                        </div>
+                    }
+
+                    <form action="/Iletisim#iletisim-formu" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <div class="ak-hp" aria-hidden="true">
+                            <label for="Website">Web Sitesi</label>
+                            <input type="text" id="Website" name="Website" value="@Model?.Website" tabindex="-1" autocomplete="off" />
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="ak-field-label" for="FullName">Ad Soyad *</label>
+                                <input class="ak-input" type="text" id="FullName" name="FullName" value="@Model?.FullName" maxlength="100" required placeholder="Adınız ve soyadınız" />
+                                @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger small d-block mt-1" })
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="ak-field-label" for="PhoneNumber">Telefon *</label>
+                                <input class="ak-input" type="tel" id="PhoneNumber" name="PhoneNumber" value="@Model?.PhoneNumber" maxlength="25" required placeholder="05XX XXX XX XX" />
+                                @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger small d-block mt-1" })
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="ak-field-label" for="Email">E-posta</label>
+                                <input class="ak-input" type="email" id="Email" name="Email" value="@Model?.Email" maxlength="120" placeholder="ornek@eposta.com" />
+                                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small d-block mt-1" })
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="ak-field-label" for="PreferredBranch">Tercih Edilen Şube</label>
+                                <select class="ak-select" id="PreferredBranch" name="PreferredBranch">
+                                    <option value="">Şube Seçiniz</option>
+                                    @foreach (var branch in branches)
+                                    {
+                                        if (Model?.PreferredBranch == branch.Name)
+                                        {
+                                            <option value="@branch.Name" selected>@branch.Name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@branch.Name">@branch.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="ak-field-label" for="Subject">Konu</label>
+                                <select class="ak-select" id="Subject" name="Subject">
+                                    @foreach (var subj in subjects)
+                                    {
+                                        if (Model?.Subject == subj)
+                                        {
+                                            <option value="@subj" selected>@subj</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@subj">@subj</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="ak-field-label" for="Message">Mesajınız *</label>
+                                <textarea class="ak-textarea" id="Message" name="Message" rows="4" maxlength="450" required placeholder="İletmek istediğiniz soruyu veya bilgi talebinizi yazınız...">@Model?.Message</textarea>
+                                @Html.ValidationMessageFor(m => m.Message, "", new { @class = "text-danger small d-block mt-1" })
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="KvkkConsent" name="KvkkConsent" value="true" @(Model?.KvkkConsent == true ? "checked" : "") required />
+                                    <label class="form-check-label small text-muted" for="KvkkConsent" style="line-height: 1.55;">
+                                        <a href="/KVKK" target="_blank" rel="noopener noreferrer" class="text-navy fw-semibold">KVKK Aydınlatma Metni</a> kapsamında tarafıma geri dönüş yapılması için iletişim bilgilerimin işlenmesini onaylıyorum.
+                                    </label>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.KvkkConsent, "", new { @class = "text-danger small d-block mt-1" })
+                            </div>
+
+                            <div class="col-12 pt-2">
+                                <button type="submit" class="ak-btn ak-btn--accent w-100 py-3">
+                                    Mesajı Gönder &rarr;
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .ct-channels-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 24px;
+        }
+
+        .ct-campus-rail {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .ct-campus-col {
+            padding: 26px 26px 28px;
+            border-right: 1px solid var(--ak-rule);
+            border-top: 3px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-top-color 0.2s ease;
+        }
+
+        .ct-campus-col:first-child {
+            padding-left: 0;
+        }
+
+        .ct-campus-col:last-child {
+            border-right: none;
+            padding-right: 0;
+        }
+
+        .ct-campus-col:hover {
+            background-color: var(--ak-stone);
+        }
+
+        .ct-campus-col.is-active {
+            border-top-color: var(--ak-orange);
+            background-color: #FAFCFE;
+        }
+
+        .ct-campus-active-flag {
+            font-family: var(--ak-font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ak-navy);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .ct-campus-col.is-active .ct-campus-active-flag {
+            opacity: 1;
+        }
+
+        .ct-map-frame-wrap {
+            flex: 1;
+            min-height: 480px;
+            border: 1px solid var(--ak-rule);
+            background: #EAEFF4;
+            overflow: hidden;
+        }
+
+        .ct-map-frame {
+            width: 100%;
+            height: 100%;
+            min-height: 480px;
+            border: 0;
+            display: block;
+        }
+
+        @@media (max-width: 991px) {
+            .ct-campus-rail {
+                grid-template-columns: 1fr;
+            }
+            .ct-campus-col {
+                border-right: none;
+                border-bottom: 1px solid var(--ak-rule);
+                padding: 22px 0;
+            }
+            .ct-campus-col:last-child {
+                border-bottom: none;
+            }
+        }
+
+        @@media (max-width: 575px) {
+            .ct-channels-grid {
+                grid-template-columns: 1fr;
+            }
+            .ct-map-frame-wrap,
+            .ct-map-frame {
+                min-height: 320px;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const cards = document.querySelectorAll('.ct-campus-col');
+            const frame = document.getElementById('branchMapFrame');
+            const titleEl = document.getElementById('activeBranchTitle');
+            const addrEl = document.getElementById('activeBranchAddr');
+            const dirBtn = document.getElementById('btnMapDirections');
+            const branchSelect = document.getElementById('PreferredBranch');
+
+            function activateBranch(card) {
+                cards.forEach(function (c) {
+                    c.classList.remove('is-active');
+                    c.setAttribute('aria-selected', 'false');
+                });
+                card.classList.add('is-active');
+                card.setAttribute('aria-selected', 'true');
+
+                const name = card.getAttribute('data-branch-name') || '';
+                const addr = card.getAttribute('data-branch-addr') || '';
+                const embed = card.getAttribute('data-branch-embed') || '';
+                const directions = card.getAttribute('data-branch-directions') || '';
+
+                if (titleEl) titleEl.textContent = name;
+                if (addrEl) addrEl.textContent = addr;
+                if (frame && embed) frame.src = embed;
+                if (dirBtn && directions) dirBtn.href = directions;
+
+                if (branchSelect && name && !branchSelect.value) {
+                    branchSelect.value = name;
+                }
+            }
+
+            cards.forEach(function (card) {
+                card.addEventListener('click', function () {
+                    activateBranch(card);
+                });
+                card.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        activateBranch(card);
+                    }
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,100 @@
+@model ArenaKurs.Core.Entities.Article
+@{
+    ViewData["Title"] = "Rehberlik Yazısını Düzenle - " + Model.Title;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Rehberlik Yazısını Düzenle</h3>
+        <p class="text-muted small mb-0">@Model.Title</p>
+    </div>
+    <a href="/Admin/Articles" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="admin-card max-w-800">
+    <form action="/Admin/Articles/Edit" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" value="@Model.Id" />
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Makale Başlığı *</label>
+            <input type="text" name="Title" value="@Model.Title" class="form-control rounded-3" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">SEO Slug (URL)</label>
+            <input type="text" name="Slug" value="@Model.Slug" class="form-control rounded-3" required />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Kategori *</label>
+                <input type="text" name="Category" value="@Model.Category" class="form-control rounded-3" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Tahmini Okuma Süresi (Dakika)</label>
+                <input type="number" name="ReadingTimeMinutes" value="@Model.ReadingTimeMinutes" class="form-control rounded-3" min="1" max="60" required />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Kısa Özet *</label>
+            <textarea name="Summary" rows="2" class="form-control rounded-3" required>@Model.Summary</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Detaylı Makale İçeriği (HTML destekli) *</label>
+            <textarea name="Content" rows="8" class="form-control rounded-3" required>@Model.Content</textarea>
+        </div>
+
+        <div class="mb-4 p-3 bg-light rounded-3 border">
+            <label class="form-label fw-bold small text-navy mb-2">Mevcut Kapak Görseli</label>
+            <div class="ratio ratio-16x9 rounded-3 overflow-hidden bg-white max-w-400 mb-2 border shadow-sm">
+                <img id="currentArticleImg" src="@Model.FeaturedImageUrl" alt="@Model.Title" class="object-fit-cover w-100 h-100" onerror="this.src='https://placehold.co/800x450/005C94/ffffff?text=G%C3%B6rsel+Yok'" />
+            </div>
+            <label class="form-label fw-bold small text-navy mb-1"><i class="fa-solid fa-cloud-arrow-up me-1 text-orange"></i> Görseli Değiştir (Yeni Dosya Seç)</label>
+            <input type="file" name="ImageFile" class="form-control rounded-3 mb-2" accept="image/*" onchange="previewArticleFile(this)" />
+            <div class="small text-muted mb-1">veya görsel bağlantısını (URL) güncelleyin:</div>
+            <input type="text" name="FeaturedImageUrl" value="@Model.FeaturedImageUrl" class="form-control form-control-sm rounded-3" />
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Yayınlanma Tarihi</label>
+                <input type="datetime-local" name="PublishedAt" value="@Model.PublishedAt.ToString("yyyy-MM-ddTHH:mm")" class="form-control rounded-3" />
+            </div>
+            <div class="col-md-3 d-flex align-items-center">
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" name="IsPublished" value="true" id="pubCheck" @(Model.IsPublished ? "checked" : "")>
+                    <label class="form-check-label fw-semibold" for="pubCheck">Yayında</label>
+                </div>
+            </div>
+            <div class="col-md-3 d-flex align-items-center">
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" name="IsFeatured" value="true" id="featCheck" @(Model.IsFeatured ? "checked" : "")>
+                    <label class="form-check-label fw-semibold" for="featCheck">Öne Çıkar</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-arena-primary rounded-pill px-5 py-2 fw-bold">
+            <i class="fa-solid fa-save me-1"></i> Değişiklikleri Kaydet
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function previewArticleFile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('currentArticleImg').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

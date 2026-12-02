@@ -1,0 +1,163 @@
+@model ArenaKurs.Core.Entities.JobApplication
+@{
+    ViewData["Title"] = "Başvuru Detayı - " + Model.FullName;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Aday Başvuru Detayı</h3>
+        <p class="text-muted small mb-0">@Model.FullName - @Model.Position</p>
+    </div>
+    <a href="/Admin/JobApplications" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Başvurulara Dön
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+        <i class="fa-solid fa-check-circle me-1"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Left: Candidate Info -->
+    <div class="col-lg-8">
+        <div class="admin-card mb-4">
+            <h5 class="fw-bold text-navy pb-3 mb-3 border-bottom">Aday Bilgileri</h5>
+            <div class="row g-3 small">
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Adı Soyadı</label>
+                    <span class="fw-bold fs-6 text-dark">@Model.FullName</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Başvuru Tarihi</label>
+                    <span class="fw-bold text-dark">@Model.CreatedAt.ToString("dd MMMM yyyy HH:mm")</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Telefon</label>
+                    <a href="tel:@Model.PhoneNumber" class="fw-bold text-primary text-decoration-none">
+                        <i class="fa-solid fa-phone me-1"></i> @Model.PhoneNumber
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">E-Posta</label>
+                    <a href="mailto:@Model.Email" class="fw-bold text-primary text-decoration-none">
+                        <i class="fa-solid fa-envelope me-1"></i> @Model.Email
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Başvurulan Branş / Pozisyon</label>
+                    <span class="badge bg-light text-navy border fs-6">@Model.Position</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Tercih Edilen Şube</label>
+                    <span class="badge bg-light text-secondary border">@Model.PreferredBranch</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Mesleki Deneyim</label>
+                    <span class="fw-semibold text-dark">@Model.ExperienceYears</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Öğrenim Seviyesi</label>
+                    <span class="fw-semibold text-dark">@Model.EducationLevel</span>
+                </div>
+                <div class="col-12">
+                    <label class="text-muted d-block">Mezun Olunan Üniversite ve Bölüm</label>
+                    <span class="fw-semibold text-dark">@Model.GraduationSchool</span>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.CoverLetter))
+            {
+                <div class="mt-4 pt-3 border-top">
+                    <label class="text-muted small fw-bold d-block mb-1">Aday Ön Yazısı / Notu</label>
+                    <div class="p-3 bg-light rounded-3 text-secondary lh-base">
+                        @Model.CoverLetter
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- CV Preview / Download Card -->
+        <div class="admin-card">
+            <h5 class="fw-bold text-navy pb-3 mb-3 border-bottom d-flex justify-content-between align-items-center">
+                <span>Özgeçmiş Dosyası (CV)</span>
+                @if (!string.IsNullOrEmpty(Model.CvFilePath))
+                {
+                    <a href="@Model.CvFilePath" target="_blank" download class="btn btn-sm btn-arena-primary rounded-pill px-3">
+                        <i class="fa-solid fa-download me-1"></i> Dosyayı İndir
+                    </a>
+                }
+            </h5>
+
+            @if (!string.IsNullOrEmpty(Model.CvFilePath))
+            {
+                <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 border">
+                    <div style="width: 48px; height: 48px; background: rgba(220, 38, 38, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #dc2626; font-size: 1.5rem;">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark">@System.IO.Path.GetFileName(Model.CvFilePath)</div>
+                        <a href="@Model.CvFilePath" target="_blank" class="small text-primary text-decoration-none">
+                            Yeni sekmede görüntüle <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">Aday tarafından özgeçmiş dosyası yüklenmemiştir.</p>
+            }
+        </div>
+    </div>
+
+    <!-- Right: Status & Actions -->
+    <div class="col-lg-4">
+        <div class="admin-card mb-4">
+            <h5 class="fw-bold text-navy pb-3 mb-3 border-bottom">Başvuru Değerlendirme</h5>
+
+            <form action="/Admin/JobApplications/UpdateStatus" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted">Aday Değerlendirme Durumu</label>
+                    <select name="status" class="form-select rounded-3">
+                        <option value="Yeni" selected="@(Model.Status == "Yeni")">Yeni</option>
+                        <option value="İncelendi" selected="@(Model.Status == "İncelendi")">İncelendi</option>
+                        <option value="Mülakata Çağrıldı" selected="@(Model.Status == "Mülakata Çağrıldı")">Mülakata Çağrıldı</option>
+                        <option value="Olumlu" selected="@(Model.Status == "Olumlu")">Olumlu / Teklif Aşaması</option>
+                        <option value="Olumsuz" selected="@(Model.Status == "Olumsuz")">Olumsuz / Arşiv</option>
+                        <option value="Arşivlendi" selected="@(Model.Status == "Arşivlendi")">Arşivlendi</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted">İK / Yönetici Notları</label>
+                    <textarea name="adminNotes" rows="4" class="form-control rounded-3" placeholder="Örn: Telefonla ön görüşme yapıldı. 20 Kasım için mülakata davet edildi.">@Model.AdminNotes</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-arena-primary w-100 rounded-pill py-2 fw-bold">
+                    <i class="fa-solid fa-save me-1"></i> Durumu Güncelle
+                </button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h6 class="fw-bold text-navy mb-3">Hızlı İletişim</h6>
+            <div class="d-grid gap-2">
+                <a href="tel:@Model.PhoneNumber" class="btn btn-outline-primary rounded-pill py-2 text-start">
+                    <i class="fa-solid fa-phone me-2"></i> Adayı Ara
+                </a>
+                <a href="https://wa.me/@(Model.PhoneNumber.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", ""))?text=@Uri.EscapeDataString($"Sayın {Model.FullName}, Arena Kurs Nilüfer şubelerimiz için yaptığınız {Model.Position} başvurusu hakkında sizinle iletişime geçmek istiyoruz.")" target="_blank" class="btn btn-outline-success rounded-pill py-2 text-start">
+                    <i class="fa-brands fa-whatsapp me-2"></i> WhatsApp Mesajı Gönder
+                </a>
+                <a href="mailto:@Model.Email" class="btn btn-outline-secondary rounded-pill py-2 text-start">
+                    <i class="fa-solid fa-envelope me-2"></i> E-Posta Gönder
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

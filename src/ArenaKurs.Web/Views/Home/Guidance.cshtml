@@ -1,0 +1,83 @@
+@model List<ArenaKurs.Core.Entities.Article>
+@{
+    ViewData["Title"] = "Rehberlik ve Psikolojik Danışmanlık (PDR)";
+}
+
+<section class="bg-white ak-rule-bottom" style="padding-block: clamp(44px, 5.5vw, 76px);">
+    <div class="ak-container">
+        <nav class="ak-crumb" aria-label="İçerik yolu">
+            <a href="/">Ana Sayfa</a>
+            <span aria-hidden="true">/</span>
+            <span>Rehberlik ve PDR</span>
+        </nav>
+
+        <span class="ak-kicker ak-kicker--accent">PDR &amp; Akademik Koçluk Servisi</span>
+        <h1 class="ak-display-xl mb-3">Rehberlik ve Akademik Takip</h1>
+        <p class="ak-lead mb-0" style="max-width: 680px;">
+            Hedef belirleme, haftalık ders programı takibi, deneme analizi ve sınav kaygısı yönetimi süreçleri yıl boyunca bireysel olarak yürütülür.
+        </p>
+    </div>
+</section>
+
+<section style="background: var(--ak-stone); padding-block: clamp(44px, 5.5vw, 72px);" class="ak-rule-bottom">
+    <div class="ak-container">
+        <div class="row g-5">
+            <div class="col-md-4">
+                <div class="ak-rule-heavy-top pt-3">
+                    <span class="ak-num fw-bold text-orange small d-block mb-2">01</span>
+                    <h2 class="h5 fw-bold mb-2" style="font-family: var(--ak-font-display);">Haftalık Birebir Koçluk</h2>
+                    <p class="small text-muted mb-0" style="line-height: 1.65;">Öğrencinin çözdüğü soru sayıları, konu ilerlemesi ve haftalık ders çalışma takvimi danışman öğretmeniyle birlikte planlanır.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="ak-rule-heavy-top pt-3">
+                    <span class="ak-num fw-bold text-orange small d-block mb-2">02</span>
+                    <h2 class="h5 fw-bold mb-2" style="font-family: var(--ak-font-display);">Deneme Sınavı Net Analizi</h2>
+                    <p class="small text-muted mb-0" style="line-height: 1.65;">Düzenli kurumsal denemelerin ardından öğrencinin branş ve konu bazlı hata karnesi çıkarılarak telafi etütleri oluşturulur.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="ak-rule-heavy-top pt-3">
+                    <span class="ak-num fw-bold text-orange small d-block mb-2">03</span>
+                    <h2 class="h5 fw-bold mb-2" style="font-family: var(--ak-font-display);">Sınav Kaygısı ve Motivasyon</h2>
+                    <p class="small text-muted mb-0" style="line-height: 1.65;">Zaman yönetimi, odaklanma ve sınav stresini kontrol altına alma üzerine bireysel görüşmeler düzenlenir.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-white" style="padding-block: clamp(44px, 5.5vw, 80px);">
+    <div class="ak-container">
+        <div class="d-flex justify-content-between align-items-end pb-4 mb-4 ak-rule-bottom">
+            <h2 class="ak-display-md mb-0">Rehberlik Yazıları</h2>
+            <a href="/Blog" class="ak-link-arrow">Tüm Blog Arşivi &rarr;</a>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-5">
+                @foreach (var art in Model)
+                {
+                    <div class="col-lg-4 col-md-6">
+                        <article class="pt-3 ak-rule-top h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between small fw-bold mb-2">
+                                    <span class="text-orange text-uppercase">@art.Category</span>
+                                    <span class="text-muted ak-num">@art.ReadingTimeMinutes dk</span>
+                                </div>
+                                <h3 class="h5 fw-bold mb-2" style="font-family: var(--ak-font-display);">@art.Title</h3>
+                                <p class="small text-muted mb-3" style="line-height: 1.65;">@art.Summary</p>
+                            </div>
+                            <a href="/Blog/@art.Slug" class="ak-link-arrow">Devamını Oku &rarr;</a>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">Henüz rehberlik yazısı yayınlanmamış.</p>
+        }
+    </div>
+</section>

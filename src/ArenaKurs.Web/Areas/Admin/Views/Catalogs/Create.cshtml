@@ -1,0 +1,58 @@
+@model ArenaKurs.Core.Entities.Catalog
+@{
+    ViewData["Title"] = "Yeni Katalog Ekle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Yeni Katalog / Yayın Ekle</h3>
+    </div>
+    <a href="/Admin/Catalogs" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="admin-card max-w-800">
+    <form action="/Admin/Catalogs/Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Katalog Başlığı *</label>
+            <input type="text" name="Title" value="@Model.Title" class="form-control rounded-3" placeholder="Örn: 2025 Arena YKS Kurumsal Tanıtım Kataloğu" required />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Kategori *</label>
+                <select name="Category" class="form-select rounded-3">
+                    <option value="Corporate">Kurumsal Tanıtım</option>
+                    <option value="Publication">Yayın & Soru Bankası</option>
+                    <option value="ExamGuide">Sınav Rehberi / Kılavuz</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Sıralama</label>
+                <input type="number" name="DisplayOrder" value="@Model.DisplayOrder" class="form-control rounded-3" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Kısa Açıklama</label>
+            <textarea name="Description" rows="2" class="form-control rounded-3">@Model.Description</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">PDF Dosya Yolu / URL *</label>
+            <input type="text" name="PdfFileUrl" value="@Model.PdfFileUrl" class="form-control rounded-3" placeholder="/uploads/catalogs/ornek.pdf" required />
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-bold small text-muted">Kapak Görseli URL (Opsiyonel)</label>
+            <input type="text" name="CoverImageUrl" value="@Model.CoverImageUrl" class="form-control rounded-3" placeholder="/images/catalogs/cover.jpg" />
+        </div>
+
+        <button type="submit" class="btn btn-arena-primary rounded-pill px-5 py-2 fw-bold">
+            <i class="fa-solid fa-save me-1"></i> Kataloğu Kaydet
+        </button>
+    </form>
+</div>

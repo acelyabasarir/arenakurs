@@ -1,0 +1,1084 @@
+@model ArenaKurs.Web.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+
+    string Setting(string key, string fallback) =>
+        Model.Settings != null && Model.Settings.TryGetValue(key, out var val) && !string.IsNullOrWhiteSpace(val)
+            ? val
+            : fallback;
+
+    var tytDateIso = Setting("Countdown_YksTytDate", "2027-06-19T10:15:00");
+    var tytStatus = Setting("Countdown_YksTytStatus", "ÖSYM 2027 Sınav Takvimi");
+    var aytDateIso = Setting("Countdown_YksAytDate", "2027-06-20T10:15:00");
+    var aytStatus = Setting("Countdown_YksAytStatus", "ÖSYM 2027 Sınav Takvimi");
+    var lgsDateIso = Setting("Countdown_LgsDate", "2027-06-13T09:30:00");
+    var lgsStatus = Setting("Countdown_LgsStatus", "MEB 2027 Sınav Takvimi");
+    var isEstimated = string.Equals(Setting("Countdown_IsEstimated", "false"), "true", StringComparison.OrdinalIgnoreCase);
+
+    string FormatTurkishDate(string iso, string fallbackDisplay)
+    {
+        if (DateTime.TryParse(iso, out var dt))
+        {
+            return dt.ToString("dd MMMM yyyy, dddd · HH:mm", new System.Globalization.CultureInfo("tr-TR"));
+        }
+        return fallbackDisplay;
+    }
+
+    var systemPillars = new[]
+    {
+        new {
+            Index = "01",
+            Title = "Ölçme ve Kazanım Odaklı Eksik Analizi",
+            Lead = "Her deneme sınavının ardından konu ve alt kazanım bazlı performans haritası çıkarılır.",
+            Body = "Öğrencinin yanlış yaptığı veya boş bıraktığı sorular yalnızca puan bazlı değil, alt kazanım başlıklarına göre sınıflandırılır. Oluşturulan eksik listesi doğrudan haftalık etüt ve soru çözüm planına aktarılır.",
+            Steps = new[] { "Optik değerlendirme ve alt konu kırılımı", "Kişiye özel eksik tamamlama föyleri", "Sonraki denemede kazanım gelişim doğrulaması" }
+        },
+        new {
+            Index = "02",
+            Title = "Birebir Soru Çözüm Ofisleri",
+            Lead = "Çözülemeyen tek bir soru ertelenmeden branş öğretmenleriyle masaya yatırılır.",
+            Body = "Ders dışı çalışma saatlerinde aktif görev yapan branş öğretmenleri, öğrencilerin takıldığı soruları randevulu veya serbest soru çözüm masalarında birebir anlatımla çözer.",
+            Steps = new[] { "Gün boyu erişilebilir alan öğretmenleri", "Soru çözüm tekniği ve hız kazandırma", "Tekrar eden hata tiplerinin giderilmesi" }
+        },
+        new {
+            Index = "03",
+            Title = "Düzenli Veli Bilgilendirme Sistemi",
+            Lead = "Eğitim sürecindeki tüm veriler düzenli aralıklarla veli ile paylaşılır.",
+            Body = "Devam durumu, ödev takibi, deneme sınavı net gelişimi ve rehberlik gözlemleri şeffaf biçimde veliye aktarılır; öğrenci, öğretmen ve veli koordinasyonu kesintisiz sürdürülür.",
+            Steps = new[] { "Haftalık katılım ve ödev raporu", "Dönemsel net gelişim değerlendirmesi", "Planlı veli ve danışman görüşmeleri" }
+        },
+        new {
+            Index = "04",
+            Title = "Sessiz Kütüphane ve Disiplinli Etüt Düzeni",
+            Lead = "Odaklanmayı bölen etkenlerden arındırılmış kontrollü çalışma ortamı.",
+            Body = "Öğrencilerin ders dışında verimli soru çözebilmeleri için oluşturulan kütüphane ve etüt salonları, gözetmen öğretmenler eşliğinde sessiz ve düzenli çalışma alışkanlığı kazandırır.",
+            Steps = new[] { "Telefon kullanımından arındırılmış çalışma alanı", "Gözetimli bireysel etüt saatleri", "Biyolojik saate uygun verimli çalışma rutini" }
+        },
+        new {
+            Index = "05",
+            Title = "ÖSYM ve MEB Formatında Deneme Uygulamaları",
+            Lead = "Gerçek sınav koşullarına ve süre yönetimine tam uyum.",
+            Body = "Yıl boyunca uygulanan deneme sınavları resmi sınav saatleri, soru dağılımı ve gözetmen kuralları dikkate alınarak gerçekleştirilir; öğrencinin sınav günü stresini yönetmesi hedeflenir.",
+            Steps = new[] { "Gerçek sınav süresi ve oturum disiplini", "Turlama ve zaman yönetimi pratiği", "Türkiye ve kurum içi sıralama kıyaslaması" }
+        },
+        new {
+            Index = "06",
+            Title = "Rehberlik ve Akademik Planlama Desteği",
+            Lead = "Hedef belirleme, sınav kaygısı yönetimi ve sürdürülebilir çalışma programı.",
+            Body = "Psikolojik danışmanlık ve rehberlik birimi, öğrencinin akademik hedeflerine göre gerçekçi haftalık çalışma planları hazırlar ve motivasyon sürekliliğini destekler.",
+            Steps = new[] { "Öğrenciye özgü haftalık ders programı", "Sınav stresi ve dikkat yönetimi desteği", "Sınav sonrası tercih ve hedef danışmanlığı" }
+        }
+    };
+
+    var programList = Model.Programs
+        .Where(p => p.Category != CourseCategory.DenemeKulubu && !string.Equals(p.Slug, "deneme-kulubu", StringComparison.OrdinalIgnoreCase))
+        .Select((p, idx) => new {
+            Num = (idx + 1).ToString("D2"),
+            Title = p.Title,
+            Slug = p.Slug,
+            Target = p.TargetAudience ?? "",
+            Desc = p.ShortDescription ?? "",
+            Features = string.IsNullOrWhiteSpace(p.Features)
+                ? Array.Empty<string>()
+                : p.Features.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Take(4).ToArray()
+        }).ToList();
+}
+
+<!-- 1. Hero Visual Showcase (Slider Images Preserved) -->
+<section class="hero-showcase bg-white">
+    <div class="swiper arenaHeroSwiper">
+        <div class="swiper-wrapper">
+            @if (Model.Sliders.Any())
+            {
+                @foreach (var slide in Model.Sliders)
+                {
+                    <div class="swiper-slide hero-slide">
+                        <img src="@(string.IsNullOrEmpty(slide.ImageUrl) ? "/uploads/sliders/265d3c76-7051-4d03-9fb9-bdd3dd9064ed.jpg" : slide.ImageUrl)"
+                             alt="@slide.Title"
+                             class="hero-banner-img" />
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="swiper-slide hero-slide">
+                    <img src="/uploads/sliders/265d3c76-7051-4d03-9fb9-bdd3dd9064ed.jpg"
+                         alt="Arena Kurs Bursa Nilüfer"
+                         class="hero-banner-img" />
+                </div>
+            }
+        </div>
+        <div class="swiper-pagination"></div>
+        <button type="button" class="swiper-button-prev hero-nav-btn d-flex" aria-label="Önceki Slayt"></button>
+        <button type="button" class="swiper-button-next hero-nav-btn d-flex" aria-label="Sonraki Slayt"></button>
+    </div>
+</section>
+
+<!-- 2. 2027 YKS & LGS Countdown (Pure White Canvas, Corporate Blue & Orange) -->
+<section id="sinav-sayaci" class="bg-white ak-rule-bottom" style="padding-block: clamp(48px, 6vw, 84px); scroll-margin-top: 76px;">
+    <div class="ak-container">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 pb-4 mb-4 ak-rule-bottom">
+            <div>
+                <h2 class="ak-display-lg mb-2">2027 YKS ve LGS Geri Sayımı</h2>
+                <p class="mb-0 small" style="color: var(--ak-ink-soft); line-height: 1.6;">
+                    @if (isEstimated)
+                    {
+                        <span>ÖSYM ve MEB takvimi doğrultusunda güncellenen tahmini sınav tarihlerine kalan süreler.</span>
+                    }
+                    else
+                    {
+                        <span>ÖSYM ve MEB 2027 sınav takvimine göre kalan süreler canlı olarak hesaplanmaktadır.</span>
+                    }
+                </p>
+            </div>
+            <div>
+                <a href="/PuanHesaplama" class="ak-btn ak-btn--outline">
+                    2027 Puan Hesaplama &rarr;
+                </a>
+            </div>
+        </div>
+
+        <div class="hm-cd-cards">
+            <!-- Card 1: 2027 YKS - TYT -->
+            <article class="hm-cd-card" data-reveal>
+                <div class="d-flex justify-content-between align-items-baseline mb-2 gap-2">
+                    <h3 class="hm-cd-card-title mb-0">2027 YKS – TYT</h3>
+                    <span class="hm-cd-session">@(isEstimated ? "Tahmini" : "1. Oturum")</span>
+                </div>
+                <div class="hm-cd-date mb-4">@FormatTurkishDate(tytDateIso, "19 Haziran 2027, Cumartesi · 10:15")</div>
+
+                <div class="hm-cd-grid ak-num" data-countdown-target="@(tytDateIso)+03:00">
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="days">00</span>
+                        <span class="hm-cd-lbl">GÜN</span>
+                    </div>
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="hours">00</span>
+                        <span class="hm-cd-lbl">SAAT</span>
+                    </div>
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="minutes">00</span>
+                        <span class="hm-cd-lbl">DAKİKA</span>
+                    </div>
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="seconds">00</span>
+                        <span class="hm-cd-lbl">SANİYE</span>
+                    </div>
+                </div>
+                <div class="hm-cd-note mt-3 pt-3 ak-rule-top">@tytStatus</div>
+            </article>
+
+            <!-- Card 2: 2027 YKS - AYT -->
+            <article class="hm-cd-card" data-reveal>
+                <div class="d-flex justify-content-between align-items-baseline mb-2 gap-2">
+                    <h3 class="hm-cd-card-title mb-0">2027 YKS – AYT</h3>
+                    <span class="hm-cd-session">@(isEstimated ? "Tahmini" : "2. Oturum")</span>
+                </div>
+                <div class="hm-cd-date mb-4">@FormatTurkishDate(aytDateIso, "20 Haziran 2027, Pazar · 10:15")</div>
+
+                <div class="hm-cd-grid ak-num" data-countdown-target="@(aytDateIso)+03:00">
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="days">00</span>
+                        <span class="hm-cd-lbl">GÜN</span>
+                    </div>
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="hours">00</span>
+                        <span class="hm-cd-lbl">SAAT</span>
+                    </div>
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="minutes">00</span>
+                        <span class="hm-cd-lbl">DAKİKA</span>
+                    </div>
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="seconds">00</span>
+                        <span class="hm-cd-lbl">SANİYE</span>
+                    </div>
+                </div>
+                <div class="hm-cd-note mt-3 pt-3 ak-rule-top">@aytStatus</div>
+            </article>
+
+            <!-- Card 3: 2027 LGS -->
+            <article class="hm-cd-card" data-reveal>
+                <div class="d-flex justify-content-between align-items-baseline mb-2 gap-2">
+                    <h3 class="hm-cd-card-title mb-0">2027 LGS</h3>
+                    <span class="hm-cd-session">@(isEstimated ? "Tahmini" : "Merkezi Sınav")</span>
+                </div>
+                <div class="hm-cd-date mb-4">@FormatTurkishDate(lgsDateIso, "13 Haziran 2027, Pazar · 09:30")</div>
+
+                <div class="hm-cd-grid ak-num" data-countdown-target="@(lgsDateIso)+03:00">
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="days">00</span>
+                        <span class="hm-cd-lbl">GÜN</span>
+                    </div>
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="hours">00</span>
+                        <span class="hm-cd-lbl">SAAT</span>
+                    </div>
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="minutes">00</span>
+                        <span class="hm-cd-lbl">DAKİKA</span>
+                    </div>
+                    <div class="hm-cd-cell">
+                        <span class="hm-cd-num" data-unit="seconds">00</span>
+                        <span class="hm-cd-lbl">SANİYE</span>
+                    </div>
+                </div>
+                <div class="hm-cd-note mt-3 pt-3 ak-rule-top">@lgsStatus</div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Interactive Numbered Program Index (No Weekly Hour / Exam Strings, Corporate Blue & Orange) -->
+<section class="bg-white" style="padding-block: clamp(56px, 7vw, 96px);">
+    <div class="ak-container">
+        <div class="row align-items-end pb-4 mb-5 ak-rule-bottom g-3">
+            <div class="col-lg-8">
+                <h2 class="ak-display-lg mb-2" style="color: var(--ak-navy);">Hedefe Özel Sınav Hazırlık Programları</h2>
+                <p class="ak-lead mb-0" style="max-width: 620px;">Her öğrencinin sınıf düzeyine ve sınav hedefine göre yapılandırılan ders, etüt ve ölçme modelleri.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="/Programlar" class="ak-link-arrow">Tüm Programları İncele &rarr;</a>
+            </div>
+        </div>
+
+        @if (programList.Any())
+        {
+            var initialProg = programList[0];
+            <div class="row g-5 align-items-start">
+                <!-- Left Stage: Monumental Index + Active Syllabus Detail -->
+                <div class="col-lg-6" data-reveal>
+                    <div class="hm-prog-stage ak-rule-heavy-top pt-4">
+                        <div class="d-flex align-items-baseline justify-content-between mb-3">
+                            <span class="hm-prog-giant ak-num" id="hpProgNum">@initialProg.Num</span>
+                        </div>
+                        <div class="small fw-bold text-orange text-uppercase mb-2" style="letter-spacing: 0.08em;" id="hpProgTarget">@initialProg.Target</div>
+                        <h3 class="ak-display-md mb-3" style="color: var(--ak-navy);" id="hpProgTitle">@initialProg.Title</h3>
+                        <p class="mb-4" style="color: var(--ak-ink-soft); line-height: 1.72;" id="hpProgDesc">@initialProg.Desc</p>
+
+                        <ul class="list-unstyled ak-rule-top mb-4" id="hpProgFeatures">
+                            @foreach (var f in initialProg.Features)
+                            {
+                                <li class="py-2 ak-rule-bottom small fw-semibold" style="color: var(--ak-navy);">@f</li>
+                            }
+                        </ul>
+
+                        <a href="/Programlar/@initialProg.Slug" id="hpProgLink" class="ak-btn ak-btn--navy">
+                            Program Detayını İncele &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Index Rail -->
+                <div class="col-lg-6" data-reveal>
+                    <div class="hm-prog-rail" role="tablist" aria-label="Program Listesi">
+                        @for (int i = 0; i < programList.Count; i++)
+                        {
+                            var p = programList[i];
+                            <button type="button"
+                                    class="hm-prog-row @(i == 0 ? "is-active" : "")"
+                                    role="tab"
+                                    aria-selected="@(i == 0 ? "true" : "false")"
+                                    data-prog-index="@i">
+                                <span class="hm-prog-row-num ak-num">@p.Num</span>
+                                <span class="hm-prog-row-body">
+                                    <span class="hm-prog-row-title">@p.Title</span>
+                                    <span class="hm-prog-row-sub">@p.Target</span>
+                                </span>
+                                <span class="hm-prog-row-arrow" aria-hidden="true">&rarr;</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- 4. Unified 6-Pillar Academic System + Device Showcase (No Bottom Promo Text/Links, Zero Black) -->
+<section style="background-color: var(--ak-stone); padding-block: clamp(56px, 7vw, 96px);" class="ak-rule-top ak-rule-bottom">
+    <div class="ak-container">
+        <div class="row g-5 align-items-end pb-5 mb-5 ak-rule-bottom">
+            <div class="col-lg-7">
+                <span class="ak-kicker ak-kicker--accent">Akademik Takip ve Çalışma Sistemi</span>
+                <h2 class="ak-display-lg mb-0" style="color: var(--ak-navy);">Konu Anlatımından Birebir Ölçmeye Bütüncül Süreç</h2>
+            </div>
+            <div class="col-lg-5">
+                <p class="small mb-0" style="color: var(--ak-ink-soft); line-height: 1.7;">
+                    Altı temel akademik disiplinimizi birbiriyle senkronize tek bir çalışma sistemi içinde yönetir; düzenli ölçme, etüt ve rehberlik süreçleriyle öğrencimizin gelişimini takip ederiz.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-5 align-items-center">
+            <!-- Left 5 Columns: Unified Interactive 6-Step System -->
+            <div class="col-lg-5" data-reveal>
+                <div class="hm-sys-unified ak-rule-heavy-top pt-3">
+                    <div class="hm-sys-tabs" role="tablist" aria-label="Akademik Sistem Adımları">
+                        @for (int i = 0; i < systemPillars.Length; i++)
+                        {
+                            var p = systemPillars[i];
+                            <button type="button"
+                                    class="hm-sys-btn @(i == 0 ? "is-active" : "")"
+                                    role="tab"
+                                    aria-selected="@(i == 0 ? "true" : "false")"
+                                    data-system-index="@i">
+                                <span class="ak-num fw-bold">@p.Index</span>
+                                <span>@p.Title</span>
+                            </button>
+                        }
+                    </div>
+
+                    <div class="pt-4 mt-2 ak-rule-top">
+                        <div class="small fw-bold text-orange ak-num mb-1" id="sysDetailNum">@systemPillars[0].Index / 06</div>
+                        <h3 class="h4 fw-bold mb-2" style="font-family: var(--ak-font-display); color: var(--ak-navy);" id="sysDetailTitle">@systemPillars[0].Title</h3>
+                        <p class="small fw-semibold mb-2" style="color: var(--ak-orange);" id="sysDetailLead">@systemPillars[0].Lead</p>
+                        <p class="small mb-3" style="color: var(--ak-ink-soft); line-height: 1.65;" id="sysDetailBody">@systemPillars[0].Body</p>
+                        <ul class="list-unstyled mb-0 d-flex flex-column gap-1 small" id="sysDetailSteps">
+                            @foreach (var st in systemPillars[0].Steps)
+                            {
+                                <li class="fw-medium" style="color: var(--ak-navy);">&ndash; @st</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 7 Columns: Clean Corporate-Framed Device Showcase (Zero Black Chrome, Zero Promo Bar) -->
+            <div class="col-lg-7" data-reveal>
+                <div class="hm-device-stage">
+                    <figure class="hm-device-desktop mb-0">
+                        <div class="hm-device-chrome">
+                            <span></span><span></span><span></span>
+                            <span class="hm-device-url">Arena Kurs · Akademik Analiz</span>
+                        </div>
+                        <img src="/images/showcase/desktop-score.png"
+                             alt="Arena Kurs 2027 YKS ve LGS Puan Analizi"
+                             class="w-100 d-block" />
+                    </figure>
+
+                    <figure class="hm-device-tablet mb-0">
+                        <img src="/images/showcase/tablet-scholarship.png"
+                             alt="Arena Kurs Bursluluk Sınavı Başvuru Ekranı"
+                             class="w-100 d-block" />
+                    </figure>
+
+                    <figure class="hm-device-phone mb-0">
+                        <div class="hm-phone-notch"></div>
+                        <img src="/images/showcase/mobile-score.png"
+                             alt="Arena Kurs Mobil Sınav Net Hesaplama"
+                             class="w-100 d-block" />
+                    </figure>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Unified Blog Highlights (No "Akademik Dergi & PDR", No LGS/YKS Category Tags) -->
+@if (Model.RecentArticles.Any())
+{
+    var articles = Model.RecentArticles.Take(3).ToList();
+    var leadArt = articles[0];
+    var sideArts = articles.Skip(1).ToList();
+
+    <section class="bg-white" style="padding-block: clamp(56px, 7vw, 96px);">
+        <div class="ak-container">
+            <div class="row align-items-end pb-4 mb-5 ak-rule-bottom g-3">
+                <div class="col-lg-8">
+                    <h2 class="ak-display-lg mb-0" style="color: var(--ak-navy);">Sınav Taktikleri ve Başarı Rehberi</h2>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="/Blog" class="ak-link-arrow">Tüm Yazıları İncele &rarr;</a>
+                </div>
+            </div>
+
+            <div class="row g-5 align-items-start">
+                <article class="@(sideArts.Any() ? "col-lg-7" : "col-lg-12")" data-reveal>
+                    <a href="/Blog/@leadArt.Slug" class="d-block overflow-hidden mb-4" style="background: var(--ak-stone);">
+                        <img src="@leadArt.FeaturedImageUrl"
+                             alt="@leadArt.Title"
+                             class="w-100 hm-mag-lead-img"
+                             onerror="this.src='/uploads/sliders/fe9404e5-2375-4b68-a428-b97eab25b732.jpg';" />
+                    </a>
+                    <div class="small fw-semibold mb-2 ak-num" style="color: var(--ak-muted);">
+                        @leadArt.PublishedAt.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("tr-TR")) &middot; @leadArt.ReadingTimeMinutes dk okuma
+                    </div>
+                    <h3 class="ak-display-md mb-3">
+                        <a href="/Blog/@leadArt.Slug" class="text-decoration-none" style="color: var(--ak-navy);">@leadArt.Title</a>
+                    </h3>
+                    <p class="mb-4" style="color: var(--ak-ink-soft); line-height: 1.72; max-width: 640px;">@leadArt.Summary</p>
+                    <a href="/Blog/@leadArt.Slug" class="ak-link-arrow" style="color: var(--ak-orange); border-bottom-color: var(--ak-orange);">Devamını Oku &rarr;</a>
+                </article>
+
+                @if (sideArts.Any())
+                {
+                    <div class="col-lg-5" data-reveal>
+                        <div class="ak-rule-heavy-top pt-2 d-flex flex-column">
+                            @foreach (var art in sideArts)
+                            {
+                                <article class="py-4 ak-rule-bottom hm-mag-side-item">
+                                    <div class="row g-3 align-items-center">
+                                        <div class="col-5">
+                                            <a href="/Blog/@art.Slug" class="d-block overflow-hidden" style="background: var(--ak-stone);">
+                                                <img src="@art.FeaturedImageUrl"
+                                                     alt="@art.Title"
+                                                     class="w-100 hm-mag-side-img"
+                                                     onerror="this.src='/uploads/sliders/265d3c76-7051-4d03-9fb9-bdd3dd9064ed.jpg';" />
+                                            </a>
+                                        </div>
+                                        <div class="col-7">
+                                            <div class="small fw-semibold mb-1 ak-num" style="font-size: 0.76rem; color: var(--ak-muted);">
+                                                @art.PublishedAt.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("tr-TR")) &middot; @art.ReadingTimeMinutes dk
+                                            </div>
+                                            <h4 class="h6 fw-bold mb-2" style="font-family: var(--ak-font-display); line-height: 1.38;">
+                                                <a href="/Blog/@art.Slug" class="text-decoration-none" style="color: var(--ak-navy);">@art.Title</a>
+                                            </h4>
+                                            <a href="/Blog/@art.Slug" class="small fw-bold text-decoration-none" style="color: var(--ak-orange);">Devamını Oku &rarr;</a>
+                                        </div>
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- 6. Editorial FAQ + Solid Corporate Navy Action Block -->
+<section style="background: var(--ak-stone); padding-block: clamp(52px, 6.5vw, 88px);" class="ak-rule-top">
+    <div class="ak-container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-4">
+                <span class="ak-kicker ak-kicker--accent">Sıkça Sorulan Sorular</span>
+                <h2 class="ak-display-md mb-3" style="color: var(--ak-navy);">Kayıt ve İşleyiş Hakkında</h2>
+                <p class="small mb-4" style="color: var(--ak-ink-soft); line-height: 1.65;">
+                    Eğitim grupları, birebir etüt işleyişi ve bursluluk süreçleri hakkında en sık yöneltilen sorular.
+                </p>
+                <a href="/Iletisim" class="ak-link-arrow">Bize Doğrudan Ulaşın &rarr;</a>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="accordion accordion-flush hm-faq" id="faqAccordion">
+                    <div class="accordion-item bg-transparent ak-rule-top">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button bg-transparent fw-bold px-0 py-4" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                Sınıf mevcutlarınız kaç kişidir ve seviye grupları nasıl belirlenir?
+                            </button>
+                        </h3>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body px-0 pt-0 pb-4 small" style="color: var(--ak-ink-soft); line-height: 1.72;">
+                                Sınıflarımız pedagojik verimlilik doğrultusunda 14–16 kişilik gruplar halinde planlanmaktadır. Seviye grupları dönem başında uygulanan Seviye Tespit Sınavı ve düzenli deneme sonuçlarına göre oluşturulur.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item bg-transparent ak-rule-top">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed bg-transparent fw-bold px-0 py-4" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                Birebir soru çözümü ve etütler için ek ücret ödenir mi?
+                            </button>
+                        </h3>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body px-0 pt-0 pb-4 small" style="color: var(--ak-ink-soft); line-height: 1.72;">
+                                Hayır. Haftalık birebir soru çözüm saatleri, kütüphane etütleri, eksik tamamlama çalışmaları ve rehberlik takibi kayıtlı tüm programlarımızın doğal parçasıdır.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item bg-transparent ak-rule-top">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed bg-transparent fw-bold px-0 py-4" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Deneme sınavları hangi formatta uygulanmaktadır?
+                            </button>
+                        </h3>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body px-0 pt-0 pb-4 small" style="color: var(--ak-ink-soft); line-height: 1.72;">
+                                Yıl boyunca uygulanan kurumsal deneme sınavları ÖSYM ve MEB güncel soru dağılımları dikkate alınarak resmi sınav süresi ve oturum disipliniyle gerçekleştirilir; optik değerlendirme sonrası kazanım analizi çıkarılır.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item bg-transparent ak-rule-top ak-rule-bottom">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed bg-transparent fw-bold px-0 py-4" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                Bursluluk sınavına nasıl başvurulur ve giriş belgesi nasıl alınır?
+                            </button>
+                        </h3>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body px-0 pt-0 pb-4 small" style="color: var(--ak-ink-soft); line-height: 1.72;">
+                                <a href="/Bursluluk" class="fw-semibold" style="color: var(--ak-navy);">Bursluluk Sınavı</a> sayfası üzerinden sınıf düzeyinizi seçerek online başvurunuzu tamamlayabilirsiniz. Başvuru onaylandığında QR doğrulamalı Sınav Giriş Belgeniz hemen oluşturulur.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Final Corporate Navy Color Block -->
+<section style="background-color: var(--ak-navy); color: #FFFFFF; padding-block: clamp(48px, 6vw, 80px);">
+    <div class="ak-container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="ak-kicker ak-kicker--light">Nilüfer Şubeleri</span>
+                <h2 class="ak-display-lg text-white mb-2">Şubelerimizi Ziyaret Edin, Eğitim Modelimizi Yerinde İnceleyin</h2>
+                <p class="mb-0" style="color: rgba(255, 255, 255, 0.88); max-width: 620px; line-height: 1.65;">
+                    Bursa Nilüfer'deki Eşit Ağırlık, Fen/Sayısal ve LGS şubelerimizde akademik danışmanlarımızla birebir görüşerek hedeflerinize uygun çalışma planını oluşturabilirsiniz.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end d-flex flex-wrap gap-3 justify-content-lg-end">
+                <a href="/Iletisim" class="ak-btn ak-btn--accent">Şubeler &amp; İletişim</a>
+                <a href="/Bursluluk" class="ak-btn ak-btn--white">Bursluluk Sınavı</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .hero-slide {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            background-color: var(--ak-navy);
+        }
+
+        .hero-banner-img {
+            width: 100%;
+            height: auto;
+            max-height: 620px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-nav-btn {
+            width: 44px !important;
+            height: 44px !important;
+            background: rgba(0, 92, 148, 0.72);
+            color: #FFFFFF !important;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 2px;
+            transition: background-color 0.2s ease;
+        }
+
+        .hero-nav-btn::after {
+            font-size: 16px !important;
+            font-weight: 700;
+        }
+
+        .hero-nav-btn:hover {
+            background-color: var(--ak-orange);
+            border-color: var(--ak-orange);
+        }
+
+        .arenaHeroSwiper .swiper-pagination-bullet {
+            width: 24px;
+            height: 3px;
+            border-radius: 0;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 1;
+        }
+
+        .arenaHeroSwiper .swiper-pagination-bullet-active {
+            background: var(--ak-orange);
+            width: 36px;
+        }
+
+        /* White Countdown Cards (Section 3 Spec) */
+        .hm-cd-cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .hm-cd-card {
+            background: #FFFFFF;
+            border: 1px solid rgba(0, 92, 148, 0.2);
+            border-top: 3px solid var(--ak-navy);
+            border-radius: 3px;
+            padding: 24px 22px;
+        }
+
+        .hm-cd-card-title {
+            font-family: var(--ak-font-display);
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--ak-navy);
+        }
+
+        .hm-cd-session {
+            font-family: var(--ak-font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ak-orange);
+            white-space: nowrap;
+        }
+
+        .hm-cd-date {
+            font-size: 0.85rem;
+            color: var(--ak-ink-soft);
+        }
+
+        .hm-cd-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .hm-cd-cell {
+            background: var(--ak-stone);
+            border: 1px solid rgba(0, 92, 148, 0.14);
+            border-radius: 3px;
+            padding: 12px 4px;
+            text-align: center;
+        }
+
+        .hm-cd-num {
+            display: block;
+            font-family: var(--ak-font-display);
+            font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+            font-weight: 800;
+            line-height: 1.05;
+            color: var(--ak-orange);
+        }
+
+        .hm-cd-lbl {
+            display: block;
+            font-family: var(--ak-font-display);
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--ak-navy);
+            margin-top: 5px;
+        }
+
+        .hm-cd-note {
+            font-size: 0.78rem;
+            color: var(--ak-muted);
+        }
+
+        /* Interactive Numbered Program Index */
+        .hm-prog-giant {
+            font-family: var(--ak-font-display);
+            font-size: clamp(3.6rem, 6.5vw, 5.5rem);
+            font-weight: 800;
+            line-height: 0.85;
+            letter-spacing: -0.05em;
+            color: var(--ak-navy);
+        }
+
+        .hm-prog-rail {
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid var(--ak-rule);
+        }
+
+        .hm-prog-row {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--ak-rule);
+            border-left: 3px solid transparent;
+            padding: 22px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-left-color 0.2s ease, padding-left 0.2s ease;
+        }
+
+        .hm-prog-row:hover {
+            background-color: var(--ak-stone);
+        }
+
+        .hm-prog-row.is-active {
+            background-color: var(--ak-stone);
+            border-left-color: var(--ak-orange);
+            padding-left: 24px;
+        }
+
+        .hm-prog-row-num {
+            font-family: var(--ak-font-display);
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ak-muted);
+            flex-shrink: 0;
+        }
+
+        .hm-prog-row.is-active .hm-prog-row-num {
+            color: var(--ak-orange);
+        }
+
+        .hm-prog-row-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .hm-prog-row-title {
+            display: block;
+            font-family: var(--ak-font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--ak-navy);
+            margin-bottom: 2px;
+        }
+
+        .hm-prog-row-sub {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--ak-muted);
+        }
+
+        .hm-prog-row-arrow {
+            font-size: 1.1rem;
+            color: var(--ak-navy);
+            opacity: 0.55;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .hm-prog-row.is-active .hm-prog-row-arrow,
+        .hm-prog-row:hover .hm-prog-row-arrow {
+            opacity: 1;
+            color: var(--ak-orange);
+            transform: translateX(4px);
+        }
+
+        /* Unified 6-Pillar Interactive Rail */
+        .hm-sys-tabs {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hm-sys-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--ak-rule);
+            border-left: 3px solid transparent;
+            padding: 13px 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+            font-family: var(--ak-font-display);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--ak-ink-soft);
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-left-color 0.18s ease, color 0.18s ease;
+        }
+
+        .hm-sys-btn:hover {
+            color: var(--ak-navy);
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .hm-sys-btn.is-active {
+            background: #FFFFFF;
+            border-left-color: var(--ak-orange);
+            color: var(--ak-navy);
+        }
+
+        .hm-sys-btn.is-active .ak-num {
+            color: var(--ak-orange);
+        }
+
+        /* Device Showcase (Corporate Navy & White Bezels - Zero Black) */
+        .hm-device-stage {
+            position: relative;
+            padding: 10px 44px 42px 0;
+        }
+
+        .hm-device-desktop {
+            width: 88%;
+            background: #FFFFFF;
+            border: 2px solid var(--ak-navy);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 22px 48px rgba(0, 92, 148, 0.14);
+        }
+
+        .hm-device-chrome {
+            height: 26px;
+            background: var(--ak-navy);
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hm-device-chrome span:nth-child(-n+3) {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .hm-device-url {
+            margin-left: 10px;
+            font-family: var(--ak-font-display);
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .hm-device-tablet {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 31%;
+            background: var(--ak-navy);
+            padding: 6px;
+            border-radius: 6px;
+            box-shadow: 0 18px 40px rgba(0, 92, 148, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .hm-device-phone {
+            position: absolute;
+            right: 26%;
+            bottom: -12px;
+            width: 19%;
+            background: var(--ak-navy);
+            padding: 10px 4px 6px;
+            border-radius: 10px;
+            box-shadow: 0 20px 42px rgba(0, 92, 148, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .hm-phone-notch {
+            width: 28px;
+            height: 3px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.45);
+            margin: 0 auto 5px;
+        }
+
+        /* Magazine Images */
+        .hm-mag-lead-img {
+            height: clamp(220px, 28vw, 390px);
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s var(--ak-ease);
+        }
+
+        .hm-mag-side-img {
+            height: 118px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s var(--ak-ease);
+        }
+
+        article:hover .hm-mag-lead-img,
+        article:hover .hm-mag-side-img {
+            transform: scale(1.02);
+        }
+
+        /* FAQ Clean Hairline Accordion */
+        .hm-faq .accordion-button {
+            font-family: var(--ak-font-display);
+            font-size: 1rem;
+            color: var(--ak-navy);
+        }
+
+        .hm-faq .accordion-button:not(.collapsed) {
+            color: var(--ak-navy);
+            box-shadow: none;
+        }
+
+        .hm-faq .accordion-button:focus {
+            box-shadow: none;
+        }
+
+        @@media (max-width: 1024px) {
+            .hm-cd-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media (max-width: 767px) {
+            .hm-cd-card {
+                padding: 20px 16px;
+            }
+            .hm-cd-cell {
+                padding: 10px 2px;
+            }
+            .hm-cd-num {
+                font-size: 1.55rem;
+            }
+            .hm-cd-lbl {
+                font-size: 0.6rem;
+                letter-spacing: 0.04em;
+            }
+            .hm-device-stage {
+                padding: 0 0 28px;
+            }
+            .hm-device-desktop {
+                width: 100%;
+            }
+            .hm-device-tablet {
+                width: 38%;
+                right: 4px;
+            }
+            .hm-device-phone {
+                width: 24%;
+                right: 32%;
+                left: auto;
+                bottom: -8px;
+            }
+            .hm-mag-side-img {
+                height: 92px;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Hero Visual Showcase Swiper
+        new Swiper('.arenaHeroSwiper', {
+            loop: true,
+            autoplay: {
+                delay: 6000,
+                disableOnInteraction: false
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev'
+            }
+        });
+
+        // 2027 YKS & LGS Turkey Time Live Countdown (UTC+3)
+        (function () {
+            function parseTurkeyIso(raw) {
+                if (!raw || typeof raw !== 'string') return NaN;
+                const normalized = raw.trim().replace(' ', 'T');
+                const ts = new Date(normalized).getTime();
+                return Number.isFinite(ts) ? ts : NaN;
+            }
+
+            function updateExamCountdowns() {
+                const nowMs = Date.now();
+                document.querySelectorAll('[data-countdown-target]').forEach(function (container) {
+                    const targetStr = container.getAttribute('data-countdown-target');
+                    const targetMs = parseTurkeyIso(targetStr);
+                    if (isNaN(targetMs)) return;
+
+                    let diff = Math.max(0, targetMs - nowMs);
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                    const dEl = container.querySelector('[data-unit="days"]');
+                    const hEl = container.querySelector('[data-unit="hours"]');
+                    const mEl = container.querySelector('[data-unit="minutes"]');
+                    const sEl = container.querySelector('[data-unit="seconds"]');
+
+                    if (dEl) dEl.textContent = String(days).padStart(2, '0');
+                    if (hEl) hEl.textContent = String(hours).padStart(2, '0');
+                    if (mEl) mEl.textContent = String(minutes).padStart(2, '0');
+                    if (sEl) sEl.textContent = String(seconds).padStart(2, '0');
+                });
+            }
+
+            updateExamCountdowns();
+            setInterval(updateExamCountdowns, 1000);
+        })();
+
+        // Interactive Program Showcase Switcher
+        (function () {
+            const programs = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(programList));
+            const rows = document.querySelectorAll('.hm-prog-row');
+            const numEl = document.getElementById('hpProgNum');
+            const targetEl = document.getElementById('hpProgTarget');
+            const titleEl = document.getElementById('hpProgTitle');
+            const descEl = document.getElementById('hpProgDesc');
+            const featEl = document.getElementById('hpProgFeatures');
+            const linkEl = document.getElementById('hpProgLink');
+
+            rows.forEach(function (row) {
+                row.addEventListener('click', function () {
+                    const idx = parseInt(this.getAttribute('data-prog-index'), 10);
+                    const p = programs[idx];
+                    if (!p) return;
+
+                    rows.forEach(r => {
+                        r.classList.remove('is-active');
+                        r.setAttribute('aria-selected', 'false');
+                    });
+                    this.classList.add('is-active');
+                    this.setAttribute('aria-selected', 'true');
+
+                    if (numEl) numEl.textContent = p.Num;
+                    if (targetEl) targetEl.textContent = p.Target;
+                    if (titleEl) titleEl.textContent = p.Title;
+                    if (descEl) descEl.textContent = p.Desc;
+                    if (linkEl) linkEl.setAttribute('href', '/Programlar/' + p.Slug);
+
+                    if (featEl && p.Features) {
+                        featEl.innerHTML = '';
+                        p.Features.forEach(function (feat) {
+                            const li = document.createElement('li');
+                            li.className = 'py-2 ak-rule-bottom small fw-semibold';
+                            li.style.color = 'var(--ak-navy)';
+                            li.textContent = feat;
+                            featEl.appendChild(li);
+                        });
+                    }
+                });
+            });
+        })();
+
+        // Interactive Unified 6-Pillar Academic System
+        (function () {
+            const pillars = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(systemPillars));
+            const buttons = document.querySelectorAll('.hm-sys-btn');
+            const numEl = document.getElementById('sysDetailNum');
+            const titleEl = document.getElementById('sysDetailTitle');
+            const leadEl = document.getElementById('sysDetailLead');
+            const bodyEl = document.getElementById('sysDetailBody');
+            const stepsEl = document.getElementById('sysDetailSteps');
+
+            buttons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const idx = parseInt(this.getAttribute('data-system-index'), 10);
+                    const item = pillars[idx];
+                    if (!item) return;
+
+                    buttons.forEach(b => {
+                        b.classList.remove('is-active');
+                        b.setAttribute('aria-selected', 'false');
+                    });
+                    this.classList.add('is-active');
+                    this.setAttribute('aria-selected', 'true');
+
+                    if (numEl) numEl.textContent = item.Index + ' / 06';
+                    if (titleEl) titleEl.textContent = item.Title;
+                    if (leadEl) leadEl.textContent = item.Lead;
+                    if (bodyEl) bodyEl.textContent = item.Body;
+
+                    if (stepsEl && item.Steps) {
+                        stepsEl.innerHTML = '';
+                        item.Steps.forEach(function (step) {
+                            const li = document.createElement('li');
+                            li.className = 'fw-medium';
+                            li.style.color = 'var(--ak-navy)';
+                            li.textContent = '– ' + step;
+                            stepsEl.appendChild(li);
+                        });
+                    }
+                });
+            });
+        })();
+    </script>
+}

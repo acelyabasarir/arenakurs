@@ -1,0 +1,152 @@
+@model List<ArenaKurs.Core.Entities.ScholarshipApplication>
+@{
+    ViewData["Title"] = "Bursluluk Başvuruları";
+    var exams = ViewBag.Exams as List<ArenaKurs.Core.Entities.ScholarshipExam> ?? new();
+    var selectedExamId = ViewBag.SelectedExamId as int?;
+    var selectedGrade = ViewBag.SelectedGrade as int?;
+    var selectedStatus = ViewBag.SelectedStatus as ApplicationStatus?;
+    var search = ViewBag.Search as string;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Bursluluk Başvuruları (@Model.Count Kayıt)</h3>
+        <p class="text-muted small mb-0">Öğrenci giriş belgeleri, salon/sıra atamaları ve sınav sonucu değerlendirmesi.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Admin/Scholarship/ExportCsv?examId=@selectedExamId" class="btn btn-outline-success rounded-pill px-3 btn-sm fw-bold">
+            <i class="fa-solid fa-file-excel me-1"></i> Listeyi Excel/CSV Olarak İndir
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="admin-card p-3 mb-4">
+    <form action="/Admin/Scholarship/Applications" method="get" class="row g-2 align-items-center">
+        <div class="col-md-3">
+            <input type="text" name="search" value="@search" class="form-control form-control-sm rounded-pill" placeholder="Ad, TC, Kod, Telefon..." />
+        </div>
+        <div class="col-md-3">
+            <select name="examId" class="form-select form-select-sm rounded-pill">
+                <option value="">Tüm Sınavlar</option>
+                @foreach (var ex in exams)
+                {
+                    <option value="@ex.Id" selected="@(selectedExamId == ex.Id ? "selected" : null)">@ex.Title</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="grade" class="form-select form-select-sm rounded-pill">
+                <option value="">Tüm Sınıflar</option>
+                @for (int g = 4; g <= 12; g++)
+                {
+                    <option value="@g" selected="@(selectedGrade == g ? "selected" : null)">@g. Sınıf</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select form-select-sm rounded-pill">
+                <option value="">Tüm Durumlar</option>
+                <option value="Approved" selected="@(selectedStatus == ApplicationStatus.Approved ? "selected" : null)">Onaylandı</option>
+                <option value="Attended" selected="@(selectedStatus == ApplicationStatus.Attended ? "selected" : null)">Sınava Girdi</option>
+                <option value="Absent" selected="@(selectedStatus == ApplicationStatus.Absent ? "selected" : null)">Girmedi</option>
+                <option value="Cancelled" selected="@(selectedStatus == ApplicationStatus.Cancelled ? "selected" : null)">İptal Edildi</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-arena-primary btn-sm rounded-pill w-100 fw-bold">Filtrele</button>
+            <a href="/Admin/Scholarship/Applications" class="btn btn-outline-secondary btn-sm rounded-pill" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- Table -->
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Belge Kodu</th>
+                    <th>Öğrenci Adı Soyadı</th>
+                    <th>TC No</th>
+                    <th>Sınıf</th>
+                    <th>Veli & İletişim</th>
+                    <th>Seans & Şube</th>
+                    <th>Salon / Sıra</th>
+                    <th>Puan / Burs</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge bg-light text-navy border fw-bold">@item.ApplicationCode</span>
+                            </td>
+                            <td class="fw-bold text-navy">@item.StudentFullName</td>
+                            <td>@item.TcIdentityNumber</td>
+                            <td>@item.CurrentGrade. Sınıf</td>
+                            <td>
+                                <div>@item.ParentFullName</div>
+                                <div class="text-muted"><a href="tel:@item.ParentPhone" class="text-decoration-none text-muted">@item.ParentPhone</a></div>
+                            </td>
+                            <td>
+                                <div>@item.SelectedSession</div>
+                                <div class="text-muted small">@item.PreferredBranch</div>
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.ExamRoomNumber))
+                                {
+                                    <span class="badge bg-light text-dark border">
+                                        @item.ExamRoomNumber / No: @item.ExamDeskNumber
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small fst-italic">Atanmadı</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.ExamScore.HasValue)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        @item.ExamScore Puan (%@item.DiscountRate)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">-</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @(item.Status == ApplicationStatus.Approved ? "bg-primary" : (item.Status == ApplicationStatus.Attended ? "bg-success" : "bg-secondary"))">
+                                    @item.Status
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="/Bursluluk/GirisBelgesi/@item.ApplicationCode" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-2" title="Giriş Belgesini Görüntüle">
+                                    <i class="fa-solid fa-qrcode"></i>
+                                </a>
+                                <a href="/Admin/Scholarship/EditApplication/@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    Düzenle
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="10" class="text-center py-4 text-muted">
+                            Arama kriterlerine uygun başvuru kaydı bulunamadı.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

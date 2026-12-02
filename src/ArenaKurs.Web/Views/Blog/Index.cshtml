@@ -1,0 +1,78 @@
+@model List<ArenaKurs.Core.Entities.Article>
+@{
+    ViewData["Title"] = "Rehberlik & Başarı Blogu";
+}
+
+<!-- Unified Corporate Blog Center Header -->
+<section class="bg-white ak-rule-bottom" style="padding-block: clamp(44px, 5vw, 68px);">
+    <div class="ak-container">
+        <nav class="ak-crumb" aria-label="İçerik yolu">
+            <a href="/">Ana Sayfa</a>
+            <span aria-hidden="true">/</span>
+            <span>Rehberlik &amp; Blog</span>
+        </nav>
+
+        <h1 class="ak-display-xl mb-3">Rehberlik &amp; Başarı Blogu</h1>
+        <p class="ak-lead mb-0" style="max-width: 650px;">
+            Doğru çalışma yöntemleri, deneme analizi yaklaşımları, zaman yönetimi ve sınav hazırlık sürecine yönelik tüm rehberlik yazılarımız.
+        </p>
+    </div>
+</section>
+
+<!-- Unified Corporate Blog Grid -->
+<section class="bg-white" style="padding-block: clamp(44px, 5.5vw, 80px);">
+    <div class="ak-container">
+        @if (Model.Any())
+        {
+            <div class="row g-5">
+                @foreach (var art in Model)
+                {
+                    <div class="col-lg-4 col-md-6" data-reveal>
+                        <article class="blg-card h-100 d-flex flex-column justify-content-between pb-4 ak-rule-bottom">
+                            <div>
+                                <a href="/Blog/@art.Slug" class="d-block overflow-hidden mb-3" style="background: var(--ak-stone);">
+                                    <img src="@art.FeaturedImageUrl"
+                                         alt="@art.Title"
+                                         class="w-100 blg-card-img"
+                                         onerror="this.src='/uploads/sliders/fe9404e5-2375-4b68-a428-b97eab25b732.jpg';" />
+                                </a>
+                                <div class="small fw-semibold mb-2 ak-num" style="color: var(--ak-muted);">
+                                    @art.PublishedAt.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("tr-TR")) &middot; @art.ReadingTimeMinutes dk okuma
+                                </div>
+                                <h2 class="h4 fw-bold mb-2" style="font-family: var(--ak-font-display);">
+                                    <a href="/Blog/@art.Slug" class="text-decoration-none" style="color: var(--ak-navy);">@art.Title</a>
+                                </h2>
+                                <p class="small mb-4" style="color: var(--ak-ink-soft); line-height: 1.68;">@art.Summary</p>
+                            </div>
+                            <div>
+                                <a href="/Blog/@art.Slug" class="ak-link-arrow" style="color: var(--ak-orange); border-bottom-color: var(--ak-orange);">Devamını Oku &rarr;</a>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="py-5 ak-rule-bottom">
+                <h2 class="h4 fw-bold mb-2" style="color: var(--ak-navy);">Henüz yayınlanmış rehberlik yazısı bulunmamaktadır</h2>
+                <p class="small mb-0" style="color: var(--ak-ink-soft);">Yeni içerikler yayımlandığında bu sayfadan ulaşabilirsiniz.</p>
+            </div>
+        }
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .blg-card-img {
+            height: 240px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s var(--ak-ease);
+        }
+
+        .blg-card:hover .blg-card-img {
+            transform: scale(1.03);
+        }
+    </style>
+}

@@ -1,0 +1,625 @@
+@model ArenaKurs.Web.Models.ScoreCalculatorViewModel
+@{
+    ViewData["Title"] = "2027 YKS & LGS Puan ve Sıralama Hesaplama";
+}
+
+<!-- Quantitative Analytical Header -->
+<section class="bg-white ak-rule-bottom pt-5 pb-0">
+    <div class="ak-container">
+        <nav class="ak-crumb" aria-label="İçerik yolu">
+            <a href="/">Ana Sayfa</a>
+            <span aria-hidden="true">/</span>
+            <span>Puan Hesaplama</span>
+        </nav>
+
+        <div class="row align-items-end g-4 pb-4">
+            <div class="col-lg-8">
+                <span class="ak-kicker ak-kicker--accent">ÖSYM &amp; MEB Kurallarına Uyumlu Simülasyon</span>
+                <h1 class="ak-display-lg mb-2">2027 YKS &amp; LGS Puan Analizi</h1>
+                <p class="ak-lead mb-0" style="max-width: 660px;">
+                    Doğru ve yanlış girişlerinize göre netlerinizi anlık hesaplayın; 2025 resmi veri dağılımlarına dayalı tahmini başarı sırası veya yüzdelik dilim aralığınızı analiz edin.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <button type="button" id="btnResetCalculator" class="ak-btn ak-btn--outline">
+                    Değerleri Sıfırla
+                </button>
+            </div>
+        </div>
+
+        <!-- Seamless Architectural Mode Tabs -->
+        <div class="sc-mode-rail ak-rule-top" role="group" aria-label="Sınav Modu Seçimi">
+            <button type="button" class="calc-mode-btn" data-mode="Tyt" aria-pressed="false">TYT</button>
+            <button type="button" class="calc-mode-btn active" data-mode="Say" aria-pressed="true">AYT Sayısal</button>
+            <button type="button" class="calc-mode-btn" data-mode="Ea" aria-pressed="false">AYT Eşit Ağırlık</button>
+            <button type="button" class="calc-mode-btn" data-mode="Soz" aria-pressed="false">AYT Sözel</button>
+            <button type="button" class="calc-mode-btn" data-mode="Ydt" aria-pressed="false">YDT (Dil)</button>
+            <button type="button" class="calc-mode-btn" data-mode="Lgs" aria-pressed="false">LGS (8. Sınıf)</button>
+        </div>
+    </div>
+</section>
+
+<!-- Analytical Workspace -->
+<section style="background: var(--ak-paper); padding-block: clamp(32px, 4vw, 56px);">
+    <div class="ak-container">
+        <div id="inputClampWarning" class="alert border-0 border-start border-4 small py-2 px-3 mb-4" style="display: none; border-radius: 2px; border-color: var(--ak-orange) !important; background: var(--ak-stone); color: var(--ak-navy);" role="status">
+            Geçersiz, ondalıklı veya soru sınırını aşan girişler ilgili testin tam sayı sınırlarına göre otomatik olarak düzenlendi.
+        </div>
+
+        <div class="row g-5 align-items-start">
+            <!-- Left Quantitative Ledger -->
+            <div class="col-lg-8">
+                <!-- OBP Row (YKS Only) -->
+                <div id="obpPanel" class="sc-obp-strip ak-rule-bottom pb-4 mb-4">
+                    <div class="row align-items-center g-3">
+                        <div class="col-md-5">
+                            <span class="ak-kicker mb-1">Ortaöğretim Başarı Puanı</span>
+                            <label class="fw-bold d-block text-navy" for="diplomaGrade" style="font-family: var(--ak-font-display);">Diploma Notu (50 – 100)</label>
+                            <span class="small text-muted">OBP = Diploma Notu &times; 5</span>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" step="0.1" id="diplomaGrade" value="85" class="ak-input text-center fw-bold tabular-nums" min="50" max="100" />
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="obpCheck">
+                                <label class="form-check-label small fw-semibold text-navy" for="obpCheck">
+                                    Kırık OBP (Önceki yıl yerleştim)
+                                </label>
+                            </div>
+                            <span class="small text-muted d-block mt-1">Yerleştirme Katkısı: <strong id="obpPoints" class="text-navy tabular-nums">51.00</strong> puan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TYT Test Sheet -->
+                <div id="secTyt" class="mb-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-end pb-3 ak-rule-heavy-top pt-3 mb-2 gap-2">
+                        <div>
+                            <h2 class="h5 fw-bold mb-1" style="font-family: var(--ak-font-display); color: var(--ak-ink);">TYT Testleri (120 Soru)</h2>
+                            <span class="small text-muted">4 yanlış 1 doğruyu götürür · Boş ve net otomatik hesaplanır</span>
+                        </div>
+                        <div class="small fw-bold" style="font-family: var(--ak-font-display);">
+                            Toplam TYT Neti: <span id="totalTytNet" class="text-orange tabular-nums fs-6 ms-1">0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 sc-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 36%;">Ders</th>
+                                    <th class="text-center" style="width: 10%;">Soru</th>
+                                    <th class="text-center" style="width: 18%;">Doğru</th>
+                                    <th class="text-center" style="width: 18%;">Yanlış</th>
+                                    <th class="text-center" style="width: 9%;">Boş</th>
+                                    <th class="text-end" style="width: 9%;">Net</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-semibold">Türkçe</td>
+                                    <td class="text-center text-muted tabular-nums">40</td>
+                                    <td><input type="number" min="0" max="40" value="30" class="sc-num-input sc-correct tabular-nums" data-subject="tytTurkce" aria-label="TYT Türkçe Doğru" /></td>
+                                    <td><input type="number" min="0" max="40" value="4" class="sc-num-input sc-wrong tabular-nums" data-subject="tytTurkce" aria-label="TYT Türkçe Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_tytTurkce">6</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_tytTurkce">29.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Sosyal Bilimler</td>
+                                    <td class="text-center text-muted tabular-nums">20</td>
+                                    <td><input type="number" min="0" max="20" value="15" class="sc-num-input sc-correct tabular-nums" data-subject="tytSosyal" aria-label="TYT Sosyal Doğru" /></td>
+                                    <td><input type="number" min="0" max="20" value="2" class="sc-num-input sc-wrong tabular-nums" data-subject="tytSosyal" aria-label="TYT Sosyal Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_tytSosyal">3</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_tytSosyal">14.50</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Temel Matematik</td>
+                                    <td class="text-center text-muted tabular-nums">40</td>
+                                    <td><input type="number" min="0" max="40" value="28" class="sc-num-input sc-correct tabular-nums" data-subject="tytMat" aria-label="TYT Matematik Doğru" /></td>
+                                    <td><input type="number" min="0" max="40" value="4" class="sc-num-input sc-wrong tabular-nums" data-subject="tytMat" aria-label="TYT Matematik Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_tytMat">8</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_tytMat">27.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Fen Bilimleri</td>
+                                    <td class="text-center text-muted tabular-nums">20</td>
+                                    <td><input type="number" min="0" max="20" value="14" class="sc-num-input sc-correct tabular-nums" data-subject="tytFen" aria-label="TYT Fen Doğru" /></td>
+                                    <td><input type="number" min="0" max="20" value="2" class="sc-num-input sc-wrong tabular-nums" data-subject="tytFen" aria-label="TYT Fen Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_tytFen">4</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_tytFen">13.50</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. Oturum AYT / YDT -->
+                <div id="secSecondSessionWrapper" class="mb-5">
+                    <div class="pb-3 ak-rule-heavy-top pt-3 mb-2">
+                        <h2 class="h5 fw-bold mb-1" style="font-family: var(--ak-font-display); color: var(--ak-ink);">2. Oturum Alan Testleri (AYT / YDT)</h2>
+                        <span class="small text-muted">Seçilen puan türüne göre aktif oturum testleri</span>
+                    </div>
+
+                    <div id="secAytMat" class="mb-4">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 sc-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 36%;">Matematik Testi (40 Soru)</th>
+                                        <th class="text-center" style="width: 10%;">Soru</th>
+                                        <th class="text-center" style="width: 18%;">Doğru</th>
+                                        <th class="text-center" style="width: 18%;">Yanlış</th>
+                                        <th class="text-center" style="width: 9%;">Boş</th>
+                                        <th class="text-end" style="width: 9%;">Net</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-semibold">AYT Matematik</td>
+                                        <td class="text-center text-muted tabular-nums">40</td>
+                                        <td><input type="number" min="0" max="40" value="25" class="sc-num-input sc-correct tabular-nums" data-subject="aytMat" aria-label="AYT Matematik Doğru" /></td>
+                                        <td><input type="number" min="0" max="40" value="4" class="sc-num-input sc-wrong tabular-nums" data-subject="aytMat" aria-label="AYT Matematik Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytMat">11</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytMat">24.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="secAytFen" class="mb-4">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 sc-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 36%;">Fen Bilimleri (40 Soru)</th>
+                                        <th class="text-center" style="width: 10%;">Soru</th>
+                                        <th class="text-center" style="width: 18%;">Doğru</th>
+                                        <th class="text-center" style="width: 18%;">Yanlış</th>
+                                        <th class="text-center" style="width: 9%;">Boş</th>
+                                        <th class="text-end" style="width: 9%;">Net</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-semibold">Fizik</td>
+                                        <td class="text-center text-muted tabular-nums">14</td>
+                                        <td><input type="number" min="0" max="14" value="10" class="sc-num-input sc-correct tabular-nums" data-subject="aytFizik" aria-label="AYT Fizik Doğru" /></td>
+                                        <td><input type="number" min="0" max="14" value="2" class="sc-num-input sc-wrong tabular-nums" data-subject="aytFizik" aria-label="AYT Fizik Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytFizik">2</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytFizik">9.50</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Kimya</td>
+                                        <td class="text-center text-muted tabular-nums">13</td>
+                                        <td><input type="number" min="0" max="13" value="10" class="sc-num-input sc-correct tabular-nums" data-subject="aytKimya" aria-label="AYT Kimya Doğru" /></td>
+                                        <td><input type="number" min="0" max="13" value="1" class="sc-num-input sc-wrong tabular-nums" data-subject="aytKimya" aria-label="AYT Kimya Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytKimya">2</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytKimya">9.75</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Biyoloji</td>
+                                        <td class="text-center text-muted tabular-nums">13</td>
+                                        <td><input type="number" min="0" max="13" value="9" class="sc-num-input sc-correct tabular-nums" data-subject="aytBiyo" aria-label="AYT Biyoloji Doğru" /></td>
+                                        <td><input type="number" min="0" max="13" value="2" class="sc-num-input sc-wrong tabular-nums" data-subject="aytBiyo" aria-label="AYT Biyoloji Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytBiyo">2</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytBiyo">8.50</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="secAytEdSos1" class="mb-4" style="display: none;">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 sc-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 36%;">Türk Dili ve Edebiyatı - Sosyal-1 (40 Soru)</th>
+                                        <th class="text-center" style="width: 10%;">Soru</th>
+                                        <th class="text-center" style="width: 18%;">Doğru</th>
+                                        <th class="text-center" style="width: 18%;">Yanlış</th>
+                                        <th class="text-center" style="width: 9%;">Boş</th>
+                                        <th class="text-end" style="width: 9%;">Net</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-semibold">Türk Dili ve Edebiyatı</td>
+                                        <td class="text-center text-muted tabular-nums">24</td>
+                                        <td><input type="number" min="0" max="24" value="18" class="sc-num-input sc-correct tabular-nums" data-subject="aytEdebiyat" aria-label="AYT Edebiyat Doğru" /></td>
+                                        <td><input type="number" min="0" max="24" value="2" class="sc-num-input sc-wrong tabular-nums" data-subject="aytEdebiyat" aria-label="AYT Edebiyat Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytEdebiyat">4</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytEdebiyat">17.50</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Tarih-1</td>
+                                        <td class="text-center text-muted tabular-nums">10</td>
+                                        <td><input type="number" min="0" max="10" value="7" class="sc-num-input sc-correct tabular-nums" data-subject="aytTarih1" aria-label="AYT Tarih-1 Doğru" /></td>
+                                        <td><input type="number" min="0" max="10" value="1" class="sc-num-input sc-wrong tabular-nums" data-subject="aytTarih1" aria-label="AYT Tarih-1 Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytTarih1">2</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytTarih1">6.75</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Coğrafya-1</td>
+                                        <td class="text-center text-muted tabular-nums">6</td>
+                                        <td><input type="number" min="0" max="6" value="5" class="sc-num-input sc-correct tabular-nums" data-subject="aytCografya1" aria-label="AYT Coğrafya-1 Doğru" /></td>
+                                        <td><input type="number" min="0" max="6" value="0" class="sc-num-input sc-wrong tabular-nums" data-subject="aytCografya1" aria-label="AYT Coğrafya-1 Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytCografya1">1</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytCografya1">5.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="secAytSos2" class="mb-4" style="display: none;">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 sc-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 36%;">Sosyal Bilimler-2 (40 Soru)</th>
+                                        <th class="text-center" style="width: 10%;">Soru</th>
+                                        <th class="text-center" style="width: 18%;">Doğru</th>
+                                        <th class="text-center" style="width: 18%;">Yanlış</th>
+                                        <th class="text-center" style="width: 9%;">Boş</th>
+                                        <th class="text-end" style="width: 9%;">Net</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-semibold">Tarih-2</td>
+                                        <td class="text-center text-muted tabular-nums">11</td>
+                                        <td><input type="number" min="0" max="11" value="8" class="sc-num-input sc-correct tabular-nums" data-subject="aytTarih2" aria-label="AYT Tarih-2 Doğru" /></td>
+                                        <td><input type="number" min="0" max="11" value="1" class="sc-num-input sc-wrong tabular-nums" data-subject="aytTarih2" aria-label="AYT Tarih-2 Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytTarih2">2</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytTarih2">7.75</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Coğrafya-2</td>
+                                        <td class="text-center text-muted tabular-nums">11</td>
+                                        <td><input type="number" min="0" max="11" value="8" class="sc-num-input sc-correct tabular-nums" data-subject="aytCografya2" aria-label="AYT Coğrafya-2 Doğru" /></td>
+                                        <td><input type="number" min="0" max="11" value="1" class="sc-num-input sc-wrong tabular-nums" data-subject="aytCografya2" aria-label="AYT Coğrafya-2 Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytCografya2">2</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytCografya2">7.75</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Felsefe Grubu</td>
+                                        <td class="text-center text-muted tabular-nums">12</td>
+                                        <td><input type="number" min="0" max="12" value="9" class="sc-num-input sc-correct tabular-nums" data-subject="aytFelsefe" aria-label="AYT Felsefe Doğru" /></td>
+                                        <td><input type="number" min="0" max="12" value="1" class="sc-num-input sc-wrong tabular-nums" data-subject="aytFelsefe" aria-label="AYT Felsefe Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytFelsefe">2</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytFelsefe">8.75</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Din Kültürü ve A.B.</td>
+                                        <td class="text-center text-muted tabular-nums">6</td>
+                                        <td><input type="number" min="0" max="6" value="5" class="sc-num-input sc-correct tabular-nums" data-subject="aytDin" aria-label="AYT Din Doğru" /></td>
+                                        <td><input type="number" min="0" max="6" value="0" class="sc-num-input sc-wrong tabular-nums" data-subject="aytDin" aria-label="AYT Din Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_aytDin">1</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_aytDin">5.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="secYdt" style="display: none;">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 sc-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 36%;">Yabancı Dil Testi (80 Soru)</th>
+                                        <th class="text-center" style="width: 10%;">Soru</th>
+                                        <th class="text-center" style="width: 18%;">Doğru</th>
+                                        <th class="text-center" style="width: 18%;">Yanlış</th>
+                                        <th class="text-center" style="width: 9%;">Boş</th>
+                                        <th class="text-end" style="width: 9%;">Net</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-semibold">YDT (Yabancı Dil)</td>
+                                        <td class="text-center text-muted tabular-nums">80</td>
+                                        <td><input type="number" min="0" max="80" value="64" class="sc-num-input sc-correct tabular-nums" data-subject="ydt" aria-label="YDT Doğru" /></td>
+                                        <td><input type="number" min="0" max="80" value="8" class="sc-num-input sc-wrong tabular-nums" data-subject="ydt" aria-label="YDT Yanlış" /></td>
+                                        <td class="text-center text-muted tabular-nums" id="blank_ydt">8</td>
+                                        <td class="text-end fw-bold text-navy tabular-nums" id="net_ydt">62.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LGS Test Sheet -->
+                <div id="secLgs" class="mb-5" style="display: none;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-end pb-3 ak-rule-heavy-top pt-3 mb-2 gap-2">
+                        <div>
+                            <h2 class="h5 fw-bold mb-1" style="font-family: var(--ak-font-display); color: var(--ak-ink);">LGS 8. Sınıf Merkezi Sınav Testleri (90 Soru)</h2>
+                            <span class="small text-muted">3 yanlış 1 doğruyu götürür · OBP uygulanmaz</span>
+                        </div>
+                        <div class="small fw-bold" style="font-family: var(--ak-font-display);">
+                            Toplam LGS Neti: <span id="totalLgsNet" class="text-orange tabular-nums fs-6 ms-1">0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 sc-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 36%;">Ders</th>
+                                    <th class="text-center" style="width: 10%;">Soru</th>
+                                    <th class="text-center" style="width: 18%;">Doğru</th>
+                                    <th class="text-center" style="width: 18%;">Yanlış</th>
+                                    <th class="text-center" style="width: 9%;">Boş</th>
+                                    <th class="text-end" style="width: 9%;">Net</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-semibold">Türkçe</td>
+                                    <td class="text-center text-muted tabular-nums">20</td>
+                                    <td><input type="number" min="0" max="20" value="18" class="sc-num-input sc-correct tabular-nums" data-subject="lgsTurkce" aria-label="LGS Türkçe Doğru" /></td>
+                                    <td><input type="number" min="0" max="20" value="1" class="sc-num-input sc-wrong tabular-nums" data-subject="lgsTurkce" aria-label="LGS Türkçe Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_lgsTurkce">1</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_lgsTurkce">17.67</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Matematik</td>
+                                    <td class="text-center text-muted tabular-nums">20</td>
+                                    <td><input type="number" min="0" max="20" value="16" class="sc-num-input sc-correct tabular-nums" data-subject="lgsMat" aria-label="LGS Matematik Doğru" /></td>
+                                    <td><input type="number" min="0" max="20" value="2" class="sc-num-input sc-wrong tabular-nums" data-subject="lgsMat" aria-label="LGS Matematik Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_lgsMat">2</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_lgsMat">15.33</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Fen Bilimleri</td>
+                                    <td class="text-center text-muted tabular-nums">20</td>
+                                    <td><input type="number" min="0" max="20" value="17" class="sc-num-input sc-correct tabular-nums" data-subject="lgsFen" aria-label="LGS Fen Doğru" /></td>
+                                    <td><input type="number" min="0" max="20" value="1" class="sc-num-input sc-wrong tabular-nums" data-subject="lgsFen" aria-label="LGS Fen Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_lgsFen">2</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_lgsFen">16.67</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">T.C. İnkılap Tarihi</td>
+                                    <td class="text-center text-muted tabular-nums">10</td>
+                                    <td><input type="number" min="0" max="10" value="10" class="sc-num-input sc-correct tabular-nums" data-subject="lgsInkilap" aria-label="LGS İnkılap Doğru" /></td>
+                                    <td><input type="number" min="0" max="10" value="0" class="sc-num-input sc-wrong tabular-nums" data-subject="lgsInkilap" aria-label="LGS İnkılap Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_lgsInkilap">0</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_lgsInkilap">10.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Din Kültürü ve A.B.</td>
+                                    <td class="text-center text-muted tabular-nums">10</td>
+                                    <td><input type="number" min="0" max="10" value="10" class="sc-num-input sc-correct tabular-nums" data-subject="lgsDin" aria-label="LGS Din Doğru" /></td>
+                                    <td><input type="number" min="0" max="10" value="0" class="sc-num-input sc-wrong tabular-nums" data-subject="lgsDin" aria-label="LGS Din Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_lgsDin">0</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_lgsDin">10.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Yabancı Dil (İngilizce)</td>
+                                    <td class="text-center text-muted tabular-nums">10</td>
+                                    <td><input type="number" min="0" max="10" value="9" class="sc-num-input sc-correct tabular-nums" data-subject="lgsIngilizce" aria-label="LGS İngilizce Doğru" /></td>
+                                    <td><input type="number" min="0" max="10" value="1" class="sc-num-input sc-wrong tabular-nums" data-subject="lgsIngilizce" aria-label="LGS İngilizce Yanlış" /></td>
+                                    <td class="text-center text-muted tabular-nums" id="blank_lgsIngilizce">0</td>
+                                    <td class="text-end fw-bold text-navy tabular-nums" id="net_lgsIngilizce">8.67</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sticky Dark Quantitative Console -->
+            <div class="col-lg-4">
+                <aside class="sc-terminal position-sticky" style="top: 96px;">
+                    <div class="sc-terminal-head">
+                        <span class="ak-kicker ak-kicker--accent mb-1">Anlık Analiz Özeti</span>
+                        <h2 class="h5 fw-bold text-white mb-0" id="summaryModeLabel" style="font-family: var(--ak-font-display);">AYT Sayısal (SAY)</h2>
+                    </div>
+
+                    <div id="summaryRuleAlert" class="alert alert-danger border-0 small py-2 px-3 mt-3 mb-0" style="display: none; border-radius: 2px;" role="alert"></div>
+
+                    <div class="sc-terminal-hero">
+                        <div class="small" style="color: rgba(255,255,255,0.85);" id="summaryPlacementLabel">Tahmini Yerleştirme Puanı (OBP Dahil)</div>
+                        <div class="sc-score-num ak-num" id="summaryPlacementScore">0.00</div>
+                    </div>
+
+                    <div class="sc-terminal-metrics">
+                        <div class="sc-metric-row">
+                            <span>Tahmini Ham Puan</span>
+                            <strong class="ak-num" id="summaryRawScore">0.00</strong>
+                        </div>
+                        <div class="sc-metric-row" id="summaryObpRow">
+                            <span>OBP Katkısı</span>
+                            <strong class="ak-num" id="summaryObpVal">+51.00</strong>
+                        </div>
+                        <div class="sc-metric-row">
+                            <span id="summaryNet1Label">Toplam TYT Neti</span>
+                            <strong class="ak-num" id="summaryNet1Val">0.00</strong>
+                        </div>
+                        <div class="sc-metric-row" id="summaryNet2Row">
+                            <span id="summaryNet2Label">AYT Sayısal Neti</span>
+                            <strong class="ak-num text-orange" id="summaryNet2Val">0.00</strong>
+                        </div>
+                    </div>
+
+                    <div class="sc-terminal-rank">
+                        <span class="ak-kicker ak-kicker--light mb-1" id="summaryRankTitle">Tahmini Başarı Sıralaması</span>
+                        <div class="fw-bold text-white fs-6 ak-num" id="summaryRankText">-</div>
+                    </div>
+
+                    <p class="small mb-4" style="color: rgba(255,255,255,0.84); line-height: 1.55;" id="summaryRefNote">
+                        Tahmini Puan: 2025 ÖSYM YKS verileri referans alınarak hesaplanır.
+                    </p>
+
+                    <a href="/Programlar" class="ak-btn ak-btn--accent w-100">
+                        Hedefe Özel Programlar &rarr;
+                    </a>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .sc-mode-rail {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            overflow-x: auto;
+        }
+
+        .calc-mode-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 15px 18px;
+            font-family: var(--ak-font-display);
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--ak-muted);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .calc-mode-btn:hover {
+            color: var(--ak-navy);
+        }
+
+        .calc-mode-btn.active {
+            color: var(--ak-navy);
+            border-bottom-color: var(--ak-orange);
+        }
+
+        .sc-table thead th {
+            font-family: var(--ak-font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ak-muted);
+            border-bottom: 1px solid var(--ak-rule);
+            padding: 12px 8px;
+            background: transparent;
+        }
+
+        .sc-table tbody td {
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--ak-rule-subtle);
+            font-size: 0.94rem;
+        }
+
+        .sc-num-input {
+            width: 100%;
+            max-width: 84px;
+            margin-inline: auto;
+            display: block;
+            border: 1px solid #C5D0DD;
+            border-radius: 2px;
+            padding: 6px 8px;
+            text-align: center;
+            font-family: var(--ak-font-display);
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--ak-ink);
+            background: #FFFFFF;
+        }
+
+        .sc-num-input:focus {
+            outline: none;
+            border-color: var(--ak-navy);
+            box-shadow: 0 0 0 3px rgba(0, 92, 148, 0.14);
+        }
+
+        .sc-terminal {
+            background-color: var(--ak-navy);
+            color: #FFFFFF;
+            padding: 28px;
+            border-radius: 3px;
+            border-top: 3px solid var(--ak-orange);
+        }
+
+        .sc-terminal-head {
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--ak-rule-dark);
+        }
+
+        .sc-terminal-hero {
+            padding: 24px 0 20px;
+            border-bottom: 1px solid var(--ak-rule-dark);
+        }
+
+        .sc-score-num {
+            font-family: var(--ak-font-display);
+            font-size: clamp(2.6rem, 4.2vw, 3.6rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            color: #FFFFFF;
+            margin-top: 6px;
+        }
+
+        .sc-terminal-metrics {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--ak-rule-dark);
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .sc-metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .sc-metric-row strong {
+            color: #FFFFFF;
+            font-family: var(--ak-font-display);
+        }
+
+        .sc-terminal-rank {
+            padding: 18px 0;
+            border-bottom: 1px solid var(--ak-rule-dark);
+            margin-bottom: 16px;
+        }
+
+        @@media (max-width: 767px) {
+            .sc-table th,
+            .sc-table td {
+                padding: 8px 3px;
+                font-size: 0.78rem;
+            }
+            .sc-table th:nth-child(2),
+            .sc-table td:nth-child(2) {
+                display: none;
+            }
+            .sc-table th:first-child,
+            .sc-table td:first-child {
+                width: 32% !important;
+            }
+            .sc-num-input {
+                max-width: 46px;
+                padding: 5px 2px;
+                font-size: 0.8rem;
+            }
+            .sc-terminal {
+                padding: 22px 18px;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.ARENA_SCORE_CONFIG = @Html.Raw(ViewBag.ScoreConfigJson ?? "{}");
+    </script>
+    <script src="/js/score-calculator.js" asp-append-version="true"></script>
+}

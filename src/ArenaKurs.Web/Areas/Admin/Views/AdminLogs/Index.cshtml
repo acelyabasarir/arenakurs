@@ -1,0 +1,81 @@
+@model List<ArenaKurs.Core.Entities.AdminLog>
+@{
+    ViewData["Title"] = "Denetim Günlüğü (Audit Logs)";
+    var modules = ViewBag.Modules as List<string> ?? new();
+    var selectedModule = ViewBag.SelectedModule as string;
+    var search = ViewBag.Search as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Denetim Günlüğü (Audit Logs)</h3>
+        <p class="text-muted small mb-0">Yönetim panelinde gerçekleştirilen tüm kritik işlemler, giriş denemeleri ve veri değişiklikleri.</p>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="admin-card p-3 mb-4">
+    <form action="/Admin/AdminLogs" method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@search" class="form-control form-control-sm rounded-pill" placeholder="Kullanıcı, işlem veya açıklama ara..." />
+        </div>
+        <div class="col-md-4">
+            <select name="moduleName" class="form-select form-select-sm rounded-pill">
+                <option value="">Tüm Modüller</option>
+                @foreach (var m in modules)
+                {
+                    <option value="@m" selected="@(selectedModule == m ? "selected" : null)">@m</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-arena-primary btn-sm rounded-pill w-100 fw-bold">Filtrele</button>
+            <a href="/Admin/AdminLogs" class="btn btn-outline-secondary btn-sm rounded-pill" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih & Saat</th>
+                    <th>Kullanıcı</th>
+                    <th>İşlem (Action)</th>
+                    <th>Modül</th>
+                    <th>Açıklama / Detay</th>
+                    <th>IP Adresi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td class="text-muted">@log.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                            <td class="fw-bold text-navy">@(log.User?.Username ?? "Sistem")</td>
+                            <td>
+                                <span class="badge @(log.Action.Contains("Delete") ? "bg-danger" : (log.Action.Contains("Create") ? "bg-success" : (log.Action.Contains("Login") ? "bg-info text-dark" : "bg-light text-dark border")))">
+                                    @log.Action
+                                </span>
+                            </td>
+                            <td><span class="badge bg-secondary-subtle text-dark">@log.ModuleName</span></td>
+                            <td>@log.Details</td>
+                            <td class="font-monospace text-muted" style="font-size: 0.75rem;">@log.IpAddress</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            Kayıtlı log bulunamadı.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

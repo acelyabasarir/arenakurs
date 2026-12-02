@@ -1,0 +1,416 @@
+/* ==========================================================================
+   ARENA KURS CORPORATE DESIGN SYSTEM
+   Single source of truth for #005C94 (Corporate Navy) & #F38322 (Orange)
+   Background: #FFFFFF | Surfaces: #FFFFFF / #F4F8FB | Zero black text/headings
+   ========================================================================== */
+
+:root {
+    /* Core Brand Palette */
+    --ak-navy: #005C94;
+    --ak-navy-deep: #004773;
+    --ak-navy-ink: #005C94;
+    --ak-orange: #F38322;
+    --ak-orange-dark: #D66B10;
+
+    /* Surfaces */
+    --ak-paper: #FFFFFF;
+    --ak-stone: #F4F8FB;
+    --ak-stone-alt: #EBF3F9;
+
+    /* Ink & Borders (Strictly Corporate Blue Family) */
+    --ak-ink: #005C94;
+    --ak-ink-soft: #1B4E75;
+    --ak-muted: #3A6B91;
+    --ak-rule: rgba(0, 92, 148, 0.18);
+    --ak-rule-subtle: rgba(0, 92, 148, 0.10);
+    --ak-rule-dark: rgba(255, 255, 255, 0.22);
+
+    /* Typography */
+    --ak-font-display: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    --ak-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    /* Architectural Corner Geometry */
+    --ak-radius: 3px;
+    --ak-radius-frame: 2px;
+
+    /* Layout & Rhythm */
+    --ak-container: 1340px;
+    --ak-gutter: clamp(18px, 3vw, 48px);
+    --ak-section-y: clamp(56px, 7vw, 100px);
+    --ak-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.ak-public-body {
+    font-family: var(--ak-font-sans);
+    color: var(--ak-ink-soft);
+    background-color: var(--ak-paper);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+}
+
+/* Global Override: Zero Black Text or Headings Anywhere on Public Pages */
+body.ak-public-body h1,
+body.ak-public-body h2,
+body.ak-public-body h3,
+body.ak-public-body h4,
+body.ak-public-body h5,
+body.ak-public-body h6 {
+    color: var(--ak-navy);
+    font-family: var(--ak-font-display);
+}
+
+body.ak-public-body p,
+body.ak-public-body li,
+body.ak-public-body td,
+body.ak-public-body th,
+body.ak-public-body label {
+    color: var(--ak-ink-soft);
+}
+
+body.ak-public-body .text-dark,
+body.ak-public-body .text-black,
+body.ak-public-body .text-body {
+    color: var(--ak-navy) !important;
+}
+
+body.ak-public-body .text-muted,
+body.ak-public-body .text-secondary {
+    color: var(--ak-muted) !important;
+}
+
+.ak-container {
+    width: 100%;
+    max-width: var(--ak-container);
+    margin-inline: auto;
+    padding-inline: var(--ak-gutter);
+}
+
+.ak-num,
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Typography Hierarchy */
+.ak-kicker {
+    display: inline-block;
+    font-family: var(--ak-font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ak-muted);
+    margin-bottom: 12px;
+}
+
+.ak-kicker--light {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.ak-kicker--accent {
+    color: var(--ak-orange);
+}
+
+.ak-display-xl {
+    font-family: var(--ak-font-display);
+    font-size: clamp(2.1rem, 4.6vw, 3.9rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--ak-navy);
+}
+
+.ak-display-lg {
+    font-family: var(--ak-font-display);
+    font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--ak-navy);
+}
+
+.ak-display-md {
+    font-family: var(--ak-font-display);
+    font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--ak-navy);
+}
+
+.ak-lead {
+    font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+    line-height: 1.68;
+    color: var(--ak-ink-soft);
+}
+
+/* Editorial Breadcrumb */
+.ak-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ak-muted);
+    margin-bottom: 16px;
+}
+
+.ak-crumb a {
+    color: var(--ak-navy);
+    text-decoration: none;
+}
+
+.ak-crumb a:hover {
+    color: var(--ak-orange);
+    text-decoration: underline;
+}
+
+.ak-crumb--light {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.ak-crumb--light a {
+    color: #FFFFFF;
+}
+
+/* Hairline Dividers */
+.ak-rule-top {
+    border-top: 1px solid var(--ak-rule);
+}
+
+.ak-rule-bottom {
+    border-bottom: 1px solid var(--ak-rule);
+}
+
+.ak-rule-heavy-top {
+    border-top: 2px solid var(--ak-navy);
+}
+
+/* Corporate Buttons */
+.ak-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: var(--ak-font-display);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 13px 24px;
+    border-radius: var(--ak-radius);
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.22s var(--ak-ease), color 0.22s var(--ak-ease), border-color 0.22s var(--ak-ease), transform 0.22s var(--ak-ease);
+    white-space: nowrap;
+}
+
+.ak-btn:active {
+    transform: translateY(1px);
+}
+
+.ak-btn--navy {
+    background-color: var(--ak-navy);
+    color: #FFFFFF;
+    border-color: var(--ak-navy);
+}
+
+.ak-btn--navy:hover {
+    background-color: var(--ak-navy-deep);
+    border-color: var(--ak-navy-deep);
+    color: #FFFFFF;
+}
+
+.ak-btn--accent {
+    background-color: var(--ak-orange);
+    color: #FFFFFF;
+    border-color: var(--ak-orange);
+}
+
+.ak-btn--accent:hover {
+    background-color: var(--ak-orange-dark);
+    border-color: var(--ak-orange-dark);
+    color: #FFFFFF;
+}
+
+.ak-btn--outline {
+    background-color: transparent;
+    color: var(--ak-navy);
+    border-color: var(--ak-navy);
+}
+
+.ak-btn--outline:hover {
+    background-color: var(--ak-navy);
+    color: #FFFFFF;
+}
+
+.ak-btn--outline-light {
+    background-color: transparent;
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.52);
+}
+
+.ak-btn--outline-light:hover {
+    background-color: #FFFFFF;
+    color: var(--ak-navy);
+    border-color: #FFFFFF;
+}
+
+.ak-btn--white {
+    background-color: #FFFFFF;
+    color: var(--ak-navy);
+    border-color: #FFFFFF;
+}
+
+.ak-btn--white:hover {
+    background-color: var(--ak-stone);
+    color: var(--ak-navy);
+}
+
+.ak-link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ak-font-display);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ak-navy);
+    text-decoration: none;
+    padding-bottom: 3px;
+    border-bottom: 1.5px solid var(--ak-navy);
+    transition: color 0.2s var(--ak-ease), border-color 0.2s var(--ak-ease), gap 0.2s var(--ak-ease);
+}
+
+.ak-link-arrow:hover {
+    color: var(--ak-orange);
+    border-color: var(--ak-orange);
+    gap: 12px;
+}
+
+.ak-link-arrow--light {
+    color: #FFFFFF;
+    border-bottom-color: rgba(255, 255, 255, 0.6);
+}
+
+.ak-link-arrow--light:hover {
+    color: var(--ak-orange);
+    border-bottom-color: var(--ak-orange);
+}
+
+/* Crisp Corporate Forms */
+.ak-field-label {
+    display: block;
+    font-family: var(--ak-font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ak-navy);
+    margin-bottom: 7px;
+}
+
+.ak-input,
+.ak-select,
+.ak-textarea {
+    width: 100%;
+    background-color: var(--ak-paper);
+    border: 1px solid rgba(0, 92, 148, 0.28);
+    border-radius: var(--ak-radius-frame);
+    padding: 11px 14px;
+    font-family: var(--ak-font-sans);
+    font-size: 0.94rem;
+    color: var(--ak-navy);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ak-input::placeholder,
+.ak-textarea::placeholder {
+    color: rgba(58, 107, 145, 0.65);
+}
+
+.ak-input:focus,
+.ak-select:focus,
+.ak-textarea:focus {
+    outline: none;
+    border-color: var(--ak-navy);
+    box-shadow: 0 0 0 3px rgba(0, 92, 148, 0.14);
+}
+
+.ak-input--underlined {
+    border: none;
+    border-bottom: 1.5px solid rgba(0, 92, 148, 0.3);
+    border-radius: 0;
+    padding: 10px 2px;
+    background-color: transparent;
+}
+
+.ak-input--underlined:focus {
+    box-shadow: none;
+    border-bottom-color: var(--ak-navy);
+}
+
+/* Honeypot Anti-Spam */
+.ak-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Controlled Scroll Reveals */
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.55s var(--ak-ease), transform 0.55s var(--ak-ease);
+}
+
+[data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Accessibility */
+:focus-visible {
+    outline: 2px solid var(--ak-orange);
+    outline-offset: 2px;
+}
+
+@media (max-width: 991.98px) {
+    .ak-container .row.g-5 {
+        --bs-gutter-x: 1.5rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .ak-btn {
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,79 @@
+@model ArenaKurs.Core.Entities.ScholarshipExam
+@{
+    ViewData["Title"] = "Sınav Düzenle - " + Model.Title;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Sınavı Düzenle</h3>
+        <p class="text-muted small mb-0">@Model.Title</p>
+    </div>
+    <a href="/Admin/Scholarship/Exams" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="admin-card max-w-800">
+    <form action="/Admin/Scholarship/EditExam" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" value="@Model.Id" />
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Sınav Başlığı *</label>
+            <input type="text" name="Title" value="@Model.Title" class="form-control rounded-3" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">SEO Slug (URL)</label>
+            <input type="text" name="Slug" value="@Model.Slug" class="form-control rounded-3" required />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Sınav Tarihi *</label>
+                <input type="datetime-local" name="ExamDate" value="@Model.ExamDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control rounded-3" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Son Başvuru Tarihi *</label>
+                <input type="datetime-local" name="ApplicationDeadline" value="@Model.ApplicationDeadline.ToString("yyyy-MM-ddTHH:mm")" class="form-control rounded-3" required />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Hedef Sınıflar *</label>
+                <input type="text" name="TargetGrades" value="@Model.TargetGrades" class="form-control rounded-3" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Seanslar *</label>
+                <input type="text" name="Sessions" value="@Model.Sessions" class="form-control rounded-3" required />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Sınav Binası / Yer *</label>
+            <input type="text" name="Venue" value="@Model.Venue" class="form-control rounded-3" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Sınav Açıklaması</label>
+            <textarea name="Description" rows="3" class="form-control rounded-3">@Model.Description</textarea>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-bold small text-muted">Sınav Giriş Belgesi Kuralları & Şartlar</label>
+            <textarea name="RulesAndConditions" rows="4" class="form-control rounded-3">@Model.RulesAndConditions</textarea>
+        </div>
+
+        <div class="mb-4">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="IsRegistrationOpen" value="true" id="regSwitch" @(Model.IsRegistrationOpen ? "checked" : "")>
+                <label class="form-check-label fw-semibold" for="regSwitch">Online Başvurulara Açık</label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-arena-primary rounded-pill px-5 py-2 fw-bold">
+            <i class="fa-solid fa-save me-1"></i> Güncellemeleri Kaydet
+        </button>
+    </form>
+</div>

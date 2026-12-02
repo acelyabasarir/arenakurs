@@ -1,0 +1,76 @@
+@model List<ArenaKurs.Core.Entities.SiteSetting>
+@{
+    ViewData["Title"] = "Site & İletişim Ayarları";
+    var categories = Model.Select(s => s.Category).Distinct().ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Kurumsal Site & Kimlik Ayarları</h3>
+        <p class="text-muted small mb-0">Arena kurumsal renkleri, telefon, WhatsApp, adres ve SEO meta verileri.</p>
+    </div>
+</div>
+
+<div class="admin-card">
+    <form action="/Admin/SiteSettings/UpdateAll" method="post">
+        @Html.AntiForgeryToken()
+
+        <ul class="nav nav-tabs mb-4" id="settingTabs" role="tablist">
+            @for (int i = 0; i < categories.Count; i++)
+            {
+                var cat = categories[i];
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @(i == 0 ? "active fw-bold text-navy" : "text-muted")" id="tab-@cat" data-bs-toggle="tab" data-bs-target="#pane-@cat" type="button" role="tab">
+                        @cat Ayarları
+                    </button>
+                </li>
+            }
+        </ul>
+
+        <div class="tab-content mb-4">
+            @for (int i = 0; i < categories.Count; i++)
+            {
+                var cat = categories[i];
+                var catSettings = Model.Where(s => s.Category == cat).ToList();
+
+                <div class="tab-pane fade @(i == 0 ? "show active" : "")" id="pane-@cat" role="tabpanel">
+                    <div class="row g-3">
+                        @foreach (var s in catSettings)
+                        {
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <label class="form-label fw-bold small text-navy mb-1">
+                                        @s.Key
+                                    </label>
+                                    @if (!string.IsNullOrEmpty(s.Description))
+                                    {
+                                        <span class="text-muted small d-block mb-2">@s.Description</span>
+                                    }
+                                    @if (s.Key.Contains("Color"))
+                                    {
+                                        <div class="d-flex gap-2 align-items-center">
+                                            <input type="color" value="@s.Value" class="form-control form-control-color" onchange="document.getElementById('input-@s.Key').value = this.value" />
+                                            <input type="text" id="input-@s.Key" name="settings[@s.Key]" value="@s.Value" class="form-control rounded-3" />
+                                        </div>
+                                    }
+                                    else if (s.Value.Length > 100 || s.Key.Contains("Description") || s.Key.Contains("Bar") || s.Key.Contains("Address"))
+                                    {
+                                        <textarea name="settings[@s.Key]" rows="3" class="form-control rounded-3">@s.Value</textarea>
+                                    }
+                                    else
+                                    {
+                                        <input type="text" name="settings[@s.Key]" value="@s.Value" class="form-control rounded-3" />
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-arena-primary rounded-pill px-5 py-2 fw-bold">
+            <i class="fa-solid fa-save me-1"></i> Tüm Ayarları Güncelle
+        </button>
+    </form>
+</div>

@@ -1,0 +1,90 @@
+@model List<ArenaKurs.Core.Entities.Article>
+@{
+    ViewData["Title"] = "Rehberlik Blogu Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Rehberlik & Blog Yönetimi</h3>
+        <p class="text-muted small mb-0">YKS/LGS çalışma stratejileri, PDR uzman yazıları ve motivasyon rehberleri.</p>
+    </div>
+    <a href="/Admin/Articles/Create" class="btn btn-arena-primary rounded-pill px-4 fw-bold">
+        <i class="fa-solid fa-plus me-1"></i> Yeni Rehberlik Yazısı Ekle
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Görsel</th>
+                    <th>Makale Başlığı</th>
+                    <th>Kategori</th>
+                    <th>Yazar</th>
+                    <th>Okuma Süresi</th>
+                    <th>Yayın Tarihi</th>
+                    <th>Okunma</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td style="width: 70px;">
+                                <div style="width: 60px; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; background: #e2e8f0;">
+                                    <img src="@(string.IsNullOrEmpty(item.FeaturedImageUrl) ? "https://placehold.co/120x68/005C94/ffffff?text=Blog" : item.FeaturedImageUrl)" style="width: 100%; height: 100%; object-fit: cover;" alt="" />
+                                </div>
+                            </td>
+                            <td class="fw-bold text-navy">
+                                @item.Title
+                                <div class="text-muted small font-monospace">/Blog/@item.Slug</div>
+                            </td>
+                            <td><span class="badge bg-orange">@item.Category</span></td>
+                            <td>@(item.Author?.FullName ?? "PDR Birimi")</td>
+                            <td><i class="fa-regular fa-clock me-1 text-muted"></i> @item.ReadingTimeMinutes dk</td>
+                            <td class="text-muted">@item.PublishedAt.ToString("dd.MM.yyyy")</td>
+                            <td><i class="fa-solid fa-eye me-1 text-muted"></i> @item.ViewCount</td>
+                            <td>
+                                @if (item.IsPublished)
+                                {
+                                    <span class="badge bg-success">Yayında</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Taslak</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="/Blog/@item.Slug" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-2" title="Sitede Gör">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                <a href="/Admin/Articles/Edit/@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    Düzenle
+                                </a>
+                                <form action="/Admin/Articles/Delete/@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu makaleyi silmek istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">
+                            Kayıtlı rehberlik blog yazısı bulunmamaktadır.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

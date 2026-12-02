@@ -1,0 +1,70 @@
+@model List<ArenaKurs.Core.Entities.SuccessStory>
+@{
+    ViewData["Title"] = "Gurur Tablomuz & Derecelerimiz";
+    var selectedType = ViewBag.SelectedType as ExamType?;
+}
+
+<section class="py-5 bg-navy text-white" style="background: linear-gradient(135deg, #003e66 0%, #005C94 100%);">
+    <div class="container py-4 text-center">
+        <span class="badge bg-orange px-3 py-2 rounded-pill fw-bold mb-3">ŞAMPİYONLARIN TERCİHİ</span>
+        <h1 class="display-5 fw-extrabold text-white mb-2">Gurur Tablomuz</h1>
+        <p class="lead text-white-50 max-w-600 mx-auto mb-0">Son yıllarda YKS ve LGS sınavlarında Türkiye derecesi yaparak hayallerine kavuşan öğrencilerimiz.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container py-4">
+        <!-- Filter Tabs -->
+        <div class="d-flex justify-content-center gap-2 mb-5">
+            <a href="/Basarilarimiz" class="btn @(selectedType == null ? "btn-arena-primary" : "btn-outline-secondary") rounded-pill px-4 fw-bold">
+                Tüm Dereceler
+            </a>
+            <a href="/Basarilarimiz?examType=Yks" class="btn @(selectedType == ExamType.Yks ? "btn-arena-primary" : "btn-outline-secondary") rounded-pill px-4 fw-bold">
+                YKS Dereceleri
+            </a>
+            <a href="/Basarilarimiz?examType=Lgs" class="btn @(selectedType == ExamType.Lgs ? "btn-arena-primary" : "btn-outline-secondary") rounded-pill px-4 fw-bold">
+                LGS Şampiyonları
+            </a>
+        </div>
+
+        <!-- Grid of Success Stories -->
+        <div class="row g-4">
+            @if (Model.Any())
+            {
+                @foreach (var story in Model)
+                {
+                    <div class="col-md-6 col-lg-3">
+                        <div class="arena-card h-100 p-4 d-flex flex-column text-center position-relative shadow-sm">
+                            <div class="position-absolute top-0 end-0 m-3">
+                                <span class="badge @(story.ExamType == ExamType.Yks ? "bg-navy" : "bg-orange") rounded-pill">
+                                    @story.ExamType - @story.ExamYear
+                                </span>
+                            </div>
+                            <div class="mb-3 mx-auto mt-2">
+                                <div style="width: 80px; height: 80px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--arena-navy); border: 3px solid var(--arena-orange); margin: 0 auto;">
+                                    <i class="fa-solid fa-user-graduate"></i>
+                                </div>
+                            </div>
+                            <h5 class="fw-bold text-navy mb-1">@story.StudentFullName</h5>
+                            <div class="badge bg-orange text-white fw-bold fs-6 mb-2">@story.Ranking</div>
+                            <div class="fw-semibold text-navy small mb-1">@story.SchoolOrUniversity</div>
+                            <div class="text-muted small mb-3">@story.DepartmentOrHighSchool</div>
+                            @if (!string.IsNullOrEmpty(story.Quote))
+                            {
+                                <p class="small text-muted fst-italic mt-auto border-top pt-3 mb-0">
+                                    "@story.Quote"
+                                </p>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">Bu kategoride henüz başarı kaydı bulunmamaktadır.</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>

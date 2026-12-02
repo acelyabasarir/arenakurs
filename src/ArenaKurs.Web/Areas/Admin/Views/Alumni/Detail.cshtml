@@ -1,0 +1,102 @@
+@model ArenaKurs.Core.Entities.JobApplication
+@{
+    ViewData["Title"] = "Mezun Başvurusu Detayı - " + Model.FullName;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Mezunlar Derneği Başvurusu</h3>
+        <p class="text-muted small mb-0">@Model.FullName (@Model.ExperienceYears Mezunu)</p>
+    </div>
+    <a href="/Admin/Alumni" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <h5 class="fw-bold text-navy pb-3 mb-3 border-bottom">Mezun Bilgileri</h5>
+            <div class="row g-3 small">
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Ad Soyad</label>
+                    <span class="fw-bold fs-6 text-dark">@Model.FullName</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Başvuru Tarihi</label>
+                    <span class="fw-bold text-dark">@Model.CreatedAt.ToString("dd MMMM yyyy HH:mm")</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Mezuniyet Yılı</label>
+                    <span class="badge bg-light text-navy border fs-6">@Model.ExperienceYears</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">KVKK Onayı</label>
+                    <span class="fw-semibold text-dark">@(Model.KvkkConsent ? "Onaylandı" : "Onaylanmadı")</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Üniversite</label>
+                    <span class="fw-semibold text-dark">@Model.GraduationSchool</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Bölüm</label>
+                    <span class="fw-semibold text-dark">@Model.Position</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">Telefon</label>
+                    <a href="tel:@Model.PhoneNumber" class="fw-bold text-navy text-decoration-none">@Model.PhoneNumber</a>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted d-block">E-Posta</label>
+                    <a href="mailto:@Model.Email" class="fw-bold text-navy text-decoration-none">@Model.Email</a>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top">
+                <label class="text-muted small fw-bold d-block mb-2">Mezunun Mesajı / Notu</label>
+                <div class="p-3 bg-light rounded-3 text-secondary lh-base">
+                    @(string.IsNullOrWhiteSpace(Model.CoverLetter) ? "Mesaj belirtilmedi." : Model.CoverLetter)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="admin-card mb-3">
+            <h5 class="fw-bold text-navy pb-3 mb-3 border-bottom">Durum Yönetimi</h5>
+            <form action="/Admin/Alumni/UpdateStatus" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Başvuru Durumu</label>
+                    <select name="status" class="form-select rounded-3">
+                        <option value="Yeni" selected="@(Model.Status == "Yeni" ? "selected" : null)">Yeni</option>
+                        <option value="İncelendi" selected="@(Model.Status == "İncelendi" ? "selected" : null)">İncelendi</option>
+                        <option value="Onaylandı" selected="@(Model.Status == "Onaylandı" ? "selected" : null)">Onaylandı</option>
+                        <option value="Arşivlendi" selected="@(Model.Status == "Arşivlendi" ? "selected" : null)">Arşivlendi</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Yönetici Notu</label>
+                    <textarea name="adminNotes" rows="4" class="form-control rounded-3" placeholder="İletişim veya doğrulama notu...">@Model.AdminNotes</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-arena-primary w-100 rounded-pill fw-bold py-2">
+                    Güncelle
+                </button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <form action="/Admin/Alumni/Delete" method="post" onsubmit="return confirm('Bu mezun kaydını silmek istediğinize emin misiniz?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-outline-danger w-100 rounded-pill btn-sm fw-semibold">
+                    Kaydı Sil
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,237 @@
+@model ArenaKurs.Core.Entities.CourseProgram
+@{
+    ViewData["Title"] = Model.MetaTitle ?? Model.Title;
+    ViewData["MetaDescription"] = Model.MetaDescription ?? Model.ShortDescription;
+    var otherPrograms = ViewBag.OtherPrograms as List<ArenaKurs.Core.Entities.CourseProgram> ?? new();
+    var settings = ViewBag.Settings as Dictionary<string, string> ?? new();
+
+    string Setting(string key, string fallback) =>
+        settings.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v) ? v : fallback;
+
+    string ToTel(string phone)
+    {
+        var d = new string(phone.Where(char.IsDigit).ToArray());
+        if (d.StartsWith("0")) d = "9" + d;
+        else if (d.Length == 10 && !d.StartsWith("90")) d = "90" + d;
+        return "tel:+" + d;
+    }
+
+    var eaName = Setting("BranchEaName", "Arena Eşit Ağırlık Şubesi");
+    var eaAddr = Setting("BranchEaAddress", "Üçevler Mah. Ritim Sk. No:12 Ofismer 2 İş Merkezi, Nilüfer / Bursa");
+    var eaPhone = Setting("BranchEaPhone", "(0224) 502 21 97");
+
+    var fenName = Setting("BranchFenName", "Arena Fen Şubesi (Sayısal)");
+    var fenAddr = Setting("BranchFenAddress", "Bayraktepe Sk. No:17, Nilüfer / Bursa");
+    var fenPhone = Setting("BranchFenPhone", "(0224) 502 92 22");
+
+    var lgsName = Setting("BranchLgsName", "Arena LGS / Ortaokul Şubesi");
+    var lgsAddr = Setting("BranchLgsAddress", "Konak Mah. Kuşburnu Sokak No:2, Nilüfer / Bursa");
+    var lgsPhone = Setting("BranchLgsPhone", "(0224) 451 27 36");
+
+    var categoryLabel = Model.Category switch
+    {
+        CourseCategory.Yks => "YKS Hazırlık Programı",
+        CourseCategory.Lgs => "LGS Hazırlık Programı",
+        CourseCategory.AraSinif => "Ara Sınıf Destek Programı",
+        _ => "Akademik Program"
+    };
+}
+
+<!-- Course Dossier Header -->
+<section style="background: var(--ak-stone); border-bottom: 1px solid var(--ak-rule); padding-block: clamp(44px, 5vw, 72px);">
+    <div class="ak-container">
+        <nav class="ak-crumb" aria-label="İçerik yolu">
+            <a href="/">Ana Sayfa</a>
+            <span aria-hidden="true">/</span>
+            <a href="/Programlar">Programlar</a>
+            <span aria-hidden="true">/</span>
+            <span>@Model.Title</span>
+        </nav>
+
+        <div class="row align-items-end g-4">
+            <div class="col-lg-8">
+                <span class="ak-kicker ak-kicker--accent">@categoryLabel &middot; @Model.TargetAudience</span>
+                <h1 class="ak-display-xl mb-3">@Model.Title</h1>
+                <p class="ak-lead mb-0" style="max-width: 680px;">@Model.ShortDescription</p>
+            </div>
+            <div class="col-lg-4 text-lg-end d-flex flex-wrap gap-3 justify-content-lg-end">
+                <a href="/Iletisim#iletisim-formu" class="ak-btn ak-btn--accent">Bilgi &amp; Görüşme Talebi</a>
+                <a href="/Bursluluk" class="ak-btn ak-btn--outline">Bursluluk Sınavı</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Program Dossier Body -->
+<section class="bg-white" style="padding-block: clamp(44px, 5.5vw, 80px);">
+    <div class="ak-container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <!-- Key Facts Bar -->
+                <div class="ak-rule-heavy-top ak-rule-bottom py-4 mb-5">
+                    <div class="row g-4">
+                        <div class="col-sm-4">
+                            <span class="ak-kicker mb-1">Hedef Grup</span>
+                            <div class="fw-bold text-navy small">@Model.TargetAudience</div>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="ak-kicker mb-1">Ders ve Etüt Planı</span>
+                            <div class="fw-bold text-navy small">@(string.IsNullOrEmpty(Model.WeeklyHours) ? "Haftalık Düzenli Program" : Model.WeeklyHours)</div>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="ak-kicker mb-1">Sınıf Yapısı</span>
+                            <div class="fw-bold text-navy small">Seviye Odaklı Gruplar (14–16 Kişi)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Program Syllabus Tabs -->
+                <ul class="nav border-bottom mb-4 gap-4" id="programDetailTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="pd-tab-btn active" id="prog-overview-tab" data-bs-toggle="tab" data-bs-target="#prog-overview" type="button" role="tab">
+                            Program Kapsamı ve Müfredat
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="pd-tab-btn" id="prog-system-tab" data-bs-toggle="tab" data-bs-target="#prog-system" type="button" role="tab">
+                            Ölçme ve Etüt İşleyişi
+                        </button>
+                    </li>
+                    @if (!string.IsNullOrEmpty(Model.Features))
+                    {
+                        <li class="nav-item" role="presentation">
+                            <button class="pd-tab-btn" id="prog-features-tab" data-bs-toggle="tab" data-bs-target="#prog-features" type="button" role="tab">
+                                Temel Özellikler
+                            </button>
+                        </li>
+                    }
+                </ul>
+
+                <div class="tab-content" id="programDetailTabsContent">
+                    <div class="tab-pane fade show active" id="prog-overview" role="tabpanel">
+                        <div class="program-content text-secondary" style="line-height: 1.82; font-size: 1rem;">
+                            @Html.Raw(Model.FullContent)
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="prog-system" role="tabpanel">
+                        <div class="d-flex flex-column">
+                            <div class="py-4 ak-rule-bottom">
+                                <span class="ak-kicker ak-kicker--accent mb-1">01 / Ölçme</span>
+                                <h3 class="h5 fw-bold mb-2" style="font-family: var(--ak-font-display);">Kazanım Analizli Deneme Takibi</h3>
+                                <p class="text-muted small mb-0" style="line-height: 1.7;">Uygulanan her deneme sonrasında öğrencinin konu ve alt kazanım eksikleri belirlenir, bireysel çalışma listeleri güncellenir.</p>
+                            </div>
+                            <div class="py-4 ak-rule-bottom">
+                                <span class="ak-kicker ak-kicker--accent mb-1">02 / Etüt</span>
+                                <h3 class="h5 fw-bold mb-2" style="font-family: var(--ak-font-display);">Branş Öğretmenleriyle Birebir Soru Çözümü</h3>
+                                <p class="text-muted small mb-0" style="line-height: 1.7;">Soru çözüm ofislerinde öğrencilerin yapamadığı sorular doğrudan ilgili alan öğretmenleri tarafından çözülür.</p>
+                            </div>
+                            <div class="py-4">
+                                <span class="ak-kicker ak-kicker--accent mb-1">03 / Rehberlik</span>
+                                <h3 class="h5 fw-bold mb-2" style="font-family: var(--ak-font-display);">Rehberlik ve Düzenli Veli Bilgilendirmesi</h3>
+                                <p class="text-muted small mb-0" style="line-height: 1.7;">Devam takibi, ödev tamamlama ve deneme gelişimi düzenli aralıklarla öğrenci ve veli ile paylaşılır.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Features))
+                    {
+                        var feats = Model.Features.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                        <div class="tab-pane fade" id="prog-features" role="tabpanel">
+                            <div class="d-flex flex-column">
+                                @for (int i = 0; i < feats.Length; i++)
+                                {
+                                    <div class="py-3 ak-rule-bottom d-flex align-items-baseline gap-4">
+                                        <span class="ak-num fw-bold text-orange">@((i + 1).ToString("D2"))</span>
+                                        <span class="fw-semibold text-navy">@feats[i]</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Right Campus Assignment Rail -->
+            <div class="col-lg-4" id="sube-bilgi">
+                <aside class="position-sticky ak-rule-heavy-top pt-4" style="top: 96px;">
+                    <span class="ak-kicker mb-1">Kayıt &amp; Yönlendirme</span>
+                    <h2 class="h4 fw-bold mb-2" style="font-family: var(--ak-font-display);">Şube ve Kayıt Bilgisi</h2>
+                    <p class="small text-muted mb-4">Program hakkında detaylı görüşme planlamak için şubelerimize doğrudan ulaşabilirsiniz.</p>
+
+                    <div class="d-flex flex-column mb-4">
+                        <div class="py-3 ak-rule-top ak-rule-bottom">
+                            <div class="fw-bold text-navy small mb-1">@eaName</div>
+                            <div class="small text-muted mb-2">@eaAddr</div>
+                            <a href="@ToTel(eaPhone)" class="text-navy fw-bold small text-decoration-none ak-num">@eaPhone</a>
+                        </div>
+                        <div class="py-3 ak-rule-bottom">
+                            <div class="fw-bold text-navy small mb-1">@fenName</div>
+                            <div class="small text-muted mb-2">@fenAddr</div>
+                            <a href="@ToTel(fenPhone)" class="text-navy fw-bold small text-decoration-none ak-num">@fenPhone</a>
+                        </div>
+                        <div class="py-3 ak-rule-bottom">
+                            <div class="fw-bold text-navy small mb-1">@lgsName</div>
+                            <div class="small text-muted mb-2">@lgsAddr</div>
+                            <a href="@ToTel(lgsPhone)" class="text-navy fw-bold small text-decoration-none ak-num">@lgsPhone</a>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="/Iletisim#iletisim-formu" class="ak-btn ak-btn--accent w-100">İletişim Formuna Git</a>
+                        <a href="/PuanHesaplama" class="ak-btn ak-btn--outline w-100">Puan Hesaplama Aracı</a>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- Other Programs Ledger -->
+        @if (otherPrograms.Any())
+        {
+            <div class="mt-5 pt-5 ak-rule-heavy-top">
+                <span class="ak-kicker mb-2">Diğer Programlar</span>
+                <div class="row g-4 pt-2">
+                    @foreach (var other in otherPrograms)
+                    {
+                        <div class="col-md-4">
+                            <div class="pt-3 ak-rule-top h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="small text-muted fw-semibold mb-1">@other.TargetAudience</div>
+                                    <h3 class="h5 fw-bold mb-2" style="font-family: var(--ak-font-display);">@other.Title</h3>
+                                    <p class="small text-muted mb-3">@other.ShortDescription</p>
+                                </div>
+                                <a href="/Programlar/@other.Slug" class="ak-link-arrow">Programı İncele &rarr;</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .pd-tab-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 12px 0;
+            font-family: var(--ak-font-display);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--ak-muted);
+            cursor: pointer;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .pd-tab-btn:hover {
+            color: var(--ak-navy);
+        }
+
+        .pd-tab-btn.active {
+            color: var(--ak-navy);
+            border-bottom-color: var(--ak-orange);
+        }
+    </style>
+}

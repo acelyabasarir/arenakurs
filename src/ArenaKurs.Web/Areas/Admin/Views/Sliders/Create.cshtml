@@ -1,0 +1,139 @@
+@model ArenaKurs.Core.Entities.Slider
+@{
+    ViewData["Title"] = "Yeni Hero Slider Ekle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Yeni Hero Slider Ekle</h3>
+        <p class="text-muted small mb-0">Ana sayfa üstünde 1920x1080 (16:9) tam genişlikte gösterilecek slayt.</p>
+    </div>
+    <a href="/Admin/Sliders" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="alert alert-info border-0 rounded-3 mb-4 d-flex align-items-center gap-3">
+        <i class="fa-solid fa-expand fs-4 text-info"></i>
+        <div>
+            <strong>Görsel Ölçü Standardı:</strong> Ana sayfa hero alanı için önerilen görsel ölçüsü <strong>1920x1080 px (16:9 geniş ekran oranı)</strong>'dir. Bilgisayarınızdan doğrudan görsel yükleyebilir veya harici bir URL belirtebilirsiniz.
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger rounded-3 py-2 px-3 small mb-4">
+            @Html.ValidationSummary(false, "", new { @class = "mb-0" })
+        </div>
+    }
+
+    <form action="/Admin/Sliders/Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted">Başlık *</label>
+                    <input type="text" name="Title" value="@Model.Title" class="form-control rounded-3" placeholder="Örn: Bursa'nın Derece Fabrikası: Hedefin Zirveyse Adresin Arena!" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted">Alt Başlık / Açıklama</label>
+                    <textarea name="Subtitle" rows="2" class="form-control rounded-3" placeholder="Nilüfer Konak Kampüsümüzde YKS & LGS hazırlığında uzman kadro...">@Model.Subtitle</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted">Rozet Metni (Badge)</label>
+                    <input type="text" name="BadgeText" value="@Model.BadgeText" class="form-control rounded-3" placeholder="Örn: 2025-2026 Bursa Erken Kayıt" />
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted">1. Buton Metni</label>
+                        <input type="text" name="ButtonText" value="@Model.ButtonText" class="form-control rounded-3" placeholder="Örn: Programları Keşfet" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted">1. Buton URL</label>
+                        <input type="text" name="ButtonUrl" value="@Model.ButtonUrl" class="form-control rounded-3" placeholder="/Programlar" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted">2. Buton Metni</label>
+                        <input type="text" name="SecondaryButtonText" value="@Model.SecondaryButtonText" class="form-control rounded-3" placeholder="Örn: Bursluluk Sınavı" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted">2. Buton URL</label>
+                        <input type="text" name="SecondaryButtonUrl" value="@Model.SecondaryButtonUrl" class="form-control rounded-3" placeholder="/Bursluluk" />
+                    </div>
+                </div>
+
+                <!-- File Upload (Standard Arena Okulları) -->
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                    <label class="form-label fw-bold small text-navy mb-1"><i class="fa-solid fa-cloud-arrow-up me-1 text-orange"></i> Slider Görseli Yükle (Önerilen: 1920x1080)</label>
+                    <input type="file" name="slideImage" id="slideImageInput" accept="image/png,image/jpeg,image/webp" class="form-control rounded-3 mb-2" onchange="previewFile(this)" />
+                    <div class="small text-muted mb-2">veya harici görsel bağlantısı (URL) girin:</div>
+                    <input type="text" id="sliderImgInput" name="ImageUrl" value="@Model.ImageUrl" class="form-control form-control-sm rounded-3" placeholder="https://... veya /uploads/sliders/ornek.jpg" oninput="previewUrl(this.value)" />
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted">Sıralama</label>
+                        <input type="number" name="DisplayOrder" value="@Model.DisplayOrder" class="form-control rounded-3" />
+                    </div>
+                    <div class="col-md-6 d-flex align-items-center">
+                        <div class="form-check mt-3">
+                            <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="actCheck" checked>
+                            <label class="form-check-label fw-semibold" for="actCheck">Aktif Olarak Göster</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-arena-primary rounded-pill px-5 py-2 fw-bold">
+                    <i class="fa-solid fa-save me-1"></i> Sliderı Kaydet
+                </button>
+            </div>
+
+            <!-- Right: 16:9 Live Preview Box -->
+            <div class="col-lg-5">
+                <label class="form-label fw-bold small text-muted d-block">16:9 Canlı Görsel Önizleme (1920x1080)</label>
+                <div class="border rounded-4 p-2 bg-light shadow-sm">
+                    <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #e2e8f0; display: flex; align-items: center; justify-content: center; position: relative;">
+                        <img id="livePreviewImg" src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1920&h=1080&auto=format&fit=crop" : Model.ImageUrl)" alt="Önizleme" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='https://placehold.co/1920x1080/005C94/ffffff?text=1920x1080+16:9+Slider'" />
+                        <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px;">
+                            16:9 Oran
+                        </div>
+                    </div>
+                </div>
+                <div class="form-text small text-muted mt-2">
+                    Dosya seçtiğinizde veya URL girdiğinizde görsel yukarıdaki kutuda 16:9 oranında canlı olarak önizlenir.
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function previewFile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('livePreviewImg').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function previewUrl(url) {
+            const img = document.getElementById('livePreviewImg');
+            if (url && url.trim().length > 5) {
+                img.src = url;
+            } else {
+                img.src = 'https://placehold.co/1920x1080/005C94/ffffff?text=1920x1080+16:9+Slider';
+            }
+        }
+    </script>
+}

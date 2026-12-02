@@ -1,0 +1,612 @@
+@model ArenaKurs.Web.Models.ScholarshipPageViewModel
+@{
+    ViewData["Title"] = "Bursluluk Sınavı - Resmi Başvuru ve Giriş Belgesi";
+    var activeExam = Model.ActiveExam;
+    var branchNames = ViewBag.BranchNames as Dictionary<string, string> ?? new();
+    var eaBranch = branchNames.GetValueOrDefault("BranchEaName", "Arena Eşit Ağırlık Şubesi");
+    var fenBranch = branchNames.GetValueOrDefault("BranchFenName", "Arena Fen Şubesi (Sayısal)");
+    var lgsBranch = branchNames.GetValueOrDefault("BranchLgsName", "Arena LGS / Ortaokul Şubesi");
+    var trCulture = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<!-- Official Proclamation Header -->
+<section style="background-color: var(--ak-navy); color: #FFFFFF; padding-block: clamp(44px, 5vw, 72px); border-bottom: 3px solid var(--ak-orange);">
+    <div class="ak-container">
+        <nav class="ak-crumb ak-crumb--light" aria-label="İçerik yolu">
+            <a href="/">Ana Sayfa</a>
+            <span aria-hidden="true">/</span>
+            <span>Bursluluk Sınavı</span>
+        </nav>
+
+        <div class="row g-5 align-items-end">
+            <div class="col-lg-7">
+                <span class="ak-kicker ak-kicker--accent">Resmi Başvuru ve Giriş Belgesi Merkezi</span>
+                <h1 class="ak-display-lg text-white mb-3">
+                    @(activeExam != null ? activeExam.Title : "Arena Kurs Kabul ve Bursluluk Sınavı")
+                </h1>
+                <p class="mb-0" style="color: rgba(255,255,255,0.88); font-size: 1.04rem; line-height: 1.68; max-width: 640px;">
+                    @(activeExam != null && !string.IsNullOrWhiteSpace(activeExam.Description)
+                        ? activeExam.Description
+                        : "Bursa Nilüfer şubelerimizde gerçekleştirilecek akademik kabul ve burs değerlendirme sınavı hakkında detayları inceleyebilir ve online başvurunuzu tamamlayabilirsiniz.")
+                </p>
+            </div>
+
+            <div class="col-lg-5">
+                @if (activeExam != null)
+                {
+                    <div class="sch-proclamation-meta ak-rule-top" style="border-color: var(--ak-rule-dark); padding-top: 18px;">
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <span class="d-block small text-uppercase" style="color: rgba(255,255,255,0.6); letter-spacing: 0.08em; font-size: 0.72rem;">Sınav Tarihi</span>
+                                <strong class="d-block text-white fs-5 mt-1 ak-num">@activeExam.ExamDate.ToString("dd MMMM yyyy", trCulture)</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="d-block small text-uppercase" style="color: rgba(255,255,255,0.6); letter-spacing: 0.08em; font-size: 0.72rem;">Son Başvuru</span>
+                                <strong class="d-block fs-5 mt-1 ak-num" style="color: var(--ak-orange);">@activeExam.ApplicationDeadline.ToString("dd.MM.yyyy HH:mm", trCulture)</strong>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-3">
+                            @if (activeExam.IsRegistrationOpen)
+                            {
+                                <a href="#basvuru-formu" class="ak-btn ak-btn--accent">Başvuru Formuna Geç</a>
+                            }
+                            <a href="#sorgula" class="ak-btn ak-btn--outline-light">Giriş Belgesi Sorgula</a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex justify-content-lg-end">
+                        <a href="#sorgula" class="ak-btn ak-btn--outline-light">Giriş Belgesi Sorgula</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Query Response / Error Feed -->
+@if (!string.IsNullOrEmpty(Model.QueryErrorMessage) || Model.QueryResult != null)
+{
+    <section class="bg-white py-5 ak-rule-bottom">
+        <div class="ak-container">
+            @if (!string.IsNullOrEmpty(Model.QueryErrorMessage))
+            {
+                <div class="alert alert-danger border-0 border-start border-4 border-danger mb-0" style="border-radius: 2px; background: #FEF2F2; color: #991B1B;" role="alert">
+                    @Model.QueryErrorMessage
+                </div>
+            }
+
+            @if (Model.QueryResult != null)
+            {
+                <div class="ak-rule-heavy-top pt-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 pb-4 ak-rule-bottom">
+                        <div>
+                            <span class="ak-kicker ak-kicker--accent mb-1">Başvuru Kaydı Doğrulandı</span>
+                            <h2 class="ak-display-md mb-1">@Model.QueryResult.StudentFullName</h2>
+                            <span class="small text-muted">Başvuru Kodu: <strong class="text-navy ak-num">@Model.QueryResult.ApplicationCode</strong></span>
+                        </div>
+                        <a href="/Bursluluk/GirisBelgesi/@Model.QueryResult.ApplicationCode" target="_blank" class="ak-btn ak-btn--navy">
+                            Sınav Giriş Belgesini Görüntüle / Yazdır
+                        </a>
+                    </div>
+
+                    <div class="row g-4 pt-4">
+                        <div class="col-6 col-lg-3">
+                            <span class="small text-muted d-block">Sınav Tarihi</span>
+                            <strong class="text-navy ak-num">@(Model.QueryResult.ScholarshipExam?.ExamDate.ToString("dd.MM.yyyy") ?? "-")</strong>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <span class="small text-muted d-block">Atanan Seans</span>
+                            <strong class="text-navy">@Model.QueryResult.SelectedSession</strong>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <span class="small text-muted d-block">Sınav Şubesi</span>
+                            <strong class="text-navy">@Model.QueryResult.PreferredBranch</strong>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <span class="small text-muted d-block">Durum</span>
+                            @if (Model.QueryResult.ExamScore.HasValue)
+                            {
+                                <strong class="text-navy">Puan: @Model.QueryResult.ExamScore (Burs: %@Model.QueryResult.DiscountRate)</strong>
+                            }
+                            else
+                            {
+                                <strong class="text-navy">Başvuru Onaylı</strong>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- Main Official Dossier: Asymmetric 4 / 8 Split -->
+<section class="bg-white" style="padding-block: clamp(48px, 6vw, 84px);">
+    <div class="ak-container">
+        <div class="row g-5 align-items-start">
+            <!-- Left Sticky Prospectus & Protocol Rail -->
+            <div class="col-lg-4">
+                <div class="position-sticky" style="top: 96px;">
+                    @if (activeExam != null)
+                    {
+                        <div class="ak-rule-heavy-top pt-3 mb-5">
+                            <span class="ak-kicker mb-2">Sınav Künyesi</span>
+                            <h2 class="h4 fw-bold mb-4" style="font-family: var(--ak-font-display); color: var(--ak-ink);">Oturum ve Merkez Bilgileri</h2>
+
+                            <dl class="sch-spec-list mb-0">
+                                <div class="sch-spec-row">
+                                    <dt>Sınav Tarihi</dt>
+                                    <dd class="ak-num">@activeExam.ExamDate.ToString("dd MMMM yyyy, dddd", trCulture)</dd>
+                                </div>
+                                <div class="sch-spec-row">
+                                    <dt>Son Başvuru</dt>
+                                    <dd class="ak-num text-orange">@activeExam.ApplicationDeadline.ToString("dd MMMM yyyy HH:mm", trCulture)</dd>
+                                </div>
+                                <div class="sch-spec-row">
+                                    <dt>Hedef Sınıflar</dt>
+                                    <dd>@activeExam.TargetGrades</dd>
+                                </div>
+                                <div class="sch-spec-row">
+                                    <dt>Oturumlar</dt>
+                                    <dd>@activeExam.Sessions</dd>
+                                </div>
+                                <div class="sch-spec-row border-bottom-0 pb-0">
+                                    <dt>Sınav Merkezi</dt>
+                                    <dd>@activeExam.Venue</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <div class="ak-rule-top pt-4">
+                            <span class="ak-kicker mb-2">Katılım Protokolü</span>
+                            <h3 class="h5 fw-bold mb-3" style="font-family: var(--ak-font-display); color: var(--ak-ink);">Kurallar ve Giriş Koşulları</h3>
+
+                            @if (ArenaKurs.Web.Services.ScholarshipQuotaHelper.IsHumanReadableRules(activeExam.RulesAndConditions))
+                            {
+                                var lines = activeExam.RulesAndConditions!.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                                <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-4" style="line-height: 1.65;">
+                                    @foreach (var line in lines)
+                                    {
+                                        <li class="pb-2 ak-rule-bottom">@line.Trim()</li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-4" style="line-height: 1.65;">
+                                    <li class="pb-2 ak-rule-bottom">1. Bursluluk ve kabul sınavına katılım tamamen ücretsizdir.</li>
+                                    <li class="pb-2 ak-rule-bottom">2. Başvurular sınıf düzeylerine göre belirlenen kontenjan sınırları dahilinde alınır.</li>
+                                    <li class="pb-2 ak-rule-bottom">3. Üretilen Sınav Giriş Belgesi ile fotoğraflı kimlik belgesinin sınav günü ibraz edilmesi zorunludur.</li>
+                                    <li class="pb-2 ak-rule-bottom">4. Adaylar oturum saatinden en az 30 dakika önce sınav merkezinde hazır bulunmalıdır.</li>
+                                </ul>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Right 8-Column Live Quota Matrix + Registration Ledger -->
+            <div class="col-lg-8" id="basvuru-formu" style="scroll-margin-top: 90px;">
+                <div class="ak-rule-heavy-top pt-3 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-2">
+                    <div>
+                        <span class="ak-kicker ak-kicker--accent mb-1">Online Kayıt Sistemi</span>
+                        <h2 class="ak-display-md mb-0">Sınıf Kontenjanları ve Başvuru</h2>
+                    </div>
+                    @if (activeExam != null)
+                    {
+                        <div class="small text-muted ak-num">
+                            Son Başvuru: <strong class="text-navy">@activeExam.ApplicationDeadline.ToString("dd.MM.yyyy")</strong>
+                        </div>
+                    }
+                </div>
+
+                @if (activeExam != null && activeExam.IsRegistrationOpen)
+                {
+                    <!-- Live Quota Matrix -->
+                    <div class="mb-5">
+                        <div class="small fw-semibold text-muted mb-3">
+                            Başvurmak istediğiniz sınıf satırını seçerek kalan kontenjanı ve oturum saatini otomatik atayabilirsiniz:
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 sch-quota-table" id="quotaTable">
+                                <thead>
+                                    <tr>
+                                        <th>Sınıf Seviyesi</th>
+                                        <th>Hedef Sınav</th>
+                                        <th>Seans</th>
+                                        <th class="text-center">Kapasite</th>
+                                        <th class="text-center">Kalan</th>
+                                        <th class="text-end">Durum</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var q in Model.GradeQuotas)
+                                    {
+                                        var isSelected = q.Grade == Model.ApplyModel.CurrentGrade;
+                                        <tr class="quota-row @(isSelected ? "is-selected" : "")"
+                                            data-grade="@q.Grade"
+                                            data-session="@q.SessionName"
+                                            data-full="@(q.IsFull || !q.IsOpen ? "true" : "false")"
+                                            onclick="selectGradeLevel(@q.Grade)">
+                                            <td class="fw-bold text-navy">@q.GradeName</td>
+                                            <td>@q.TargetExam</td>
+                                            <td>@q.SessionName</td>
+                                            <td class="text-center ak-num">@q.Quota</td>
+                                            <td class="text-center fw-bold ak-num @(q.IsFull ? "text-danger" : "text-navy")">@q.RemainingQuota</td>
+                                            <td class="text-end">
+                                                @if (!q.IsOpen)
+                                                {
+                                                    <span class="sch-status sch-status--closed">Kapalı</span>
+                                                }
+                                                else if (q.IsFull)
+                                                {
+                                                    <span class="sch-status sch-status--full">Kontenjan Doldu</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="sch-status sch-status--open">Başvuruya Açık</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger border-0 border-start border-4 border-danger small mb-4" style="border-radius: 2px; background: #FEF2F2; color: #991B1B;" role="alert">
+                            @Html.ValidationSummary(false, "", new { @class = "mb-0" })
+                        </div>
+                    }
+
+                    <!-- Official Application Ledger -->
+                    <form action="/Bursluluk/Basvur" method="post" id="scholarshipForm" novalidate>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ScholarshipExamId" id="examIdInput" value="@activeExam.Id" />
+
+                        <div class="sch-form-block">
+                            <div class="sch-form-step">
+                                <span class="sch-step-num ak-num">01</span>
+                                <h3 class="h5 fw-bold mb-0" style="font-family: var(--ak-font-display);">Öğrenci Kimlik Bilgileri</h3>
+                            </div>
+                            <div class="row g-3 mt-1">
+                                <div class="col-md-6">
+                                    <label class="ak-field-label" for="studentFullName">Öğrenci Adı Soyadı *</label>
+                                    <input type="text" id="studentFullName" name="StudentFullName" value="@Model.ApplyModel.StudentFullName" class="ak-input" maxlength="100" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="ak-field-label" for="tcIdentityNumber">T.C. Kimlik Numarası *</label>
+                                    <input type="text" id="tcIdentityNumber" name="TcIdentityNumber" value="@Model.ApplyModel.TcIdentityNumber" class="ak-input ak-num" maxlength="11" minlength="11" pattern="[0-9]{11}" inputmode="numeric" placeholder="11 haneli T.C. Kimlik No" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="ak-field-label" for="currentGradeSelect">Sınıf Seviyesi *</label>
+                                    <select name="CurrentGrade" id="currentGradeSelect" class="ak-select" required onchange="onGradeSelectChange(this.value)">
+                                        @foreach (var q in Model.GradeQuotas)
+                                        {
+                                            var disabledLabel = !q.IsOpen ? "Başvuruya Kapalı" : (q.IsFull ? "Kontenjan Doldu" : $"Kalan: {q.RemainingQuota}");
+                                            <option value="@q.Grade"
+                                                    selected="@(q.Grade == Model.ApplyModel.CurrentGrade)"
+                                                    data-session="@q.SessionName"
+                                                    data-full="@(q.IsFull || !q.IsOpen ? "true" : "false")">
+                                                @q.GradeName (@disabledLabel)
+                                            </option>
+                                        }
+                                    </select>
+                                    <div id="quotaWarning" class="alert alert-danger py-2 px-3 small mt-2 d-none" style="border-radius: 2px;" role="alert">
+                                        Seçilen sınıf düzeyinde kontenjan dolmuştur veya başvuru alımı kapalıdır.
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="ak-field-label" for="currentSchool">Okuduğu Okul</label>
+                                    <input type="text" id="currentSchool" name="CurrentSchool" value="@Model.ApplyModel.CurrentSchool" class="ak-input" maxlength="120" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sch-form-block">
+                            <div class="sch-form-step">
+                                <span class="sch-step-num ak-num">02</span>
+                                <h3 class="h5 fw-bold mb-0" style="font-family: var(--ak-font-display);">Veli İletişim Bilgileri</h3>
+                            </div>
+                            <div class="row g-3 mt-1">
+                                <div class="col-md-4">
+                                    <label class="ak-field-label" for="parentFullName">Veli Adı Soyadı *</label>
+                                    <input type="text" id="parentFullName" name="ParentFullName" value="@Model.ApplyModel.ParentFullName" class="ak-input" maxlength="100" required />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="ak-field-label" for="parentPhone">Veli Telefon *</label>
+                                    <input type="tel" id="parentPhone" name="ParentPhone" value="@Model.ApplyModel.ParentPhone" class="ak-input" placeholder="05XXXXXXXXX" maxlength="30" required />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="ak-field-label" for="parentEmail">Veli E-Posta</label>
+                                    <input type="email" id="parentEmail" name="ParentEmail" value="@Model.ApplyModel.ParentEmail" class="ak-input" maxlength="120" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sch-form-block border-bottom-0 pb-0">
+                            <div class="sch-form-step">
+                                <span class="sch-step-num ak-num">03</span>
+                                <h3 class="h5 fw-bold mb-0" style="font-family: var(--ak-font-display);">Sınav Seansı ve Şube Tercihi</h3>
+                            </div>
+                            <div class="row g-3 mt-1 mb-4">
+                                <div class="col-md-6">
+                                    <label class="ak-field-label" for="selectedSessionInput">Atanan Sınav Seansı *</label>
+                                    <input type="text" name="SelectedSession" id="selectedSessionInput" value="@Model.ApplyModel.SelectedSession" class="ak-input" style="background: var(--ak-stone);" readonly />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="ak-field-label" for="preferredBranchSelect">Sınav Şubesi *</label>
+                                    <select name="PreferredBranch" id="preferredBranchSelect" class="ak-select" required>
+                                        <option value="@eaBranch" selected="@(Model.ApplyModel.PreferredBranch == eaBranch)">@eaBranch</option>
+                                        <option value="@fenBranch" selected="@(Model.ApplyModel.PreferredBranch == fenBranch)">@fenBranch</option>
+                                        <option value="@lgsBranch" selected="@(Model.ApplyModel.PreferredBranch == lgsBranch)">@lgsBranch</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="py-3 ak-rule-top ak-rule-bottom mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="KvkkConsent" value="true" id="scholarshipKvkkCheck" required />
+                                    <label class="form-check-label small text-muted" for="scholarshipKvkkCheck" style="line-height: 1.55;">
+                                        Sınav katılım koşullarını okudum; kişisel verilerimin bursluluk sınavı organizasyonu amacıyla <a href="/KVKK" target="_blank" class="text-navy fw-semibold text-decoration-underline">KVKK Aydınlatma Metni</a> kapsamında işlenmesini onaylıyorum.
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                <button type="submit" id="submitBtn" class="ak-btn ak-btn--accent px-5 py-3">
+                                    Başvuruyu Tamamla ve Giriş Belgesi Oluştur
+                                </button>
+                                <span class="small text-muted ak-num" id="liveQuotaFeedback"></span>
+                            </div>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <div class="py-5 ak-rule-bottom">
+                        <h3 class="h5 fw-bold mb-2">Şu Anda Açık Bir Bursluluk Sınavı Bulunmamaktadır</h3>
+                        <p class="text-muted small mb-4" style="max-width: 520px;">Yeni dönem sınav takvimi açıklandığında bilgilendirilmek veya şubelerimizden bilgi almak için iletişim sayfamızı kullanabilirsiniz.</p>
+                        <a href="/Iletisim" class="ak-btn ak-btn--navy">İletişim ve Şubeler</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Document Lookup Bureau -->
+<section id="sorgula" class="ak-rule-top" style="background: var(--ak-stone); padding-block: clamp(44px, 5vw, 68px); scroll-margin-top: 90px;">
+    <div class="ak-container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <span class="ak-kicker mb-1">Belge &amp; Sonuç Doğrulama</span>
+                <h2 class="h4 fw-bold mb-2" style="font-family: var(--ak-font-display);">Sınav Giriş Belgesi Sorgulama</h2>
+                <p class="text-muted small mb-0" style="max-width: 500px; line-height: 1.6;">
+                    Daha önce tamamladığınız başvuruya ait 11 haneli T.C. Kimlik Numaranızı veya Başvuru Kodunuzu girerek QR doğrulamalı giriş belgenizi görüntüleyebilirsiniz.
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <form action="/Bursluluk/Sorgula#sorgula" method="post" class="d-flex flex-column flex-sm-row gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="text" name="queryKey" class="ak-input ak-num" maxlength="40" placeholder="T.C. Kimlik No veya Başvuru Kodu" required />
+                    <button type="submit" class="ak-btn ak-btn--navy px-4">
+                        Belgeyi Sorgula
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .sch-spec-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sch-spec-row {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--ak-rule-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 14px;
+            font-size: 0.88rem;
+        }
+
+        .sch-spec-row dt {
+            font-weight: 500;
+            color: var(--ak-muted);
+            flex-shrink: 0;
+        }
+
+        .sch-spec-row dd {
+            margin: 0;
+            font-weight: 700;
+            color: var(--ak-ink);
+            text-align: right;
+        }
+
+        .sch-quota-table thead th {
+            font-family: var(--ak-font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ak-muted);
+            border-bottom: 1px solid var(--ak-rule);
+            padding: 12px 10px;
+            background: transparent;
+        }
+
+        .sch-quota-table tbody tr {
+            cursor: pointer;
+            border-bottom: 1px solid var(--ak-rule-subtle);
+            border-left: 3px solid transparent;
+            transition: background-color 0.16s ease, border-left-color 0.16s ease;
+        }
+
+        .sch-quota-table tbody tr:hover {
+            background-color: var(--ak-stone);
+        }
+
+        .sch-quota-table tbody tr.is-selected {
+            background-color: #F2F7FB;
+            border-left-color: var(--ak-orange);
+        }
+
+        .sch-quota-table tbody td {
+            padding: 14px 10px;
+            font-size: 0.9rem;
+        }
+
+        .sch-status {
+            display: inline-block;
+            font-family: var(--ak-font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 2px;
+        }
+
+        .sch-status--open {
+            background: rgba(0, 92, 148, 0.1);
+            color: var(--ak-navy);
+        }
+
+        .sch-status--full {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .sch-status--closed {
+            background: #E2E8F0;
+            color: #475569;
+        }
+
+        .sch-form-block {
+            padding: 28px 0;
+            border-bottom: 1px solid var(--ak-rule);
+        }
+
+        .sch-form-step {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .sch-step-num {
+            font-family: var(--ak-font-display);
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--ak-orange);
+        }
+
+        @@media (max-width: 767.98px) {
+            .sch-quota-table th,
+            .sch-quota-table td {
+                padding: 10px 4px;
+                font-size: 0.76rem;
+            }
+            .sch-quota-table th:nth-child(2),
+            .sch-quota-table td:nth-child(2) {
+                display: none;
+            }
+            .sch-status {
+                padding: 3px 6px;
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function selectGradeLevel(grade) {
+            var select = document.getElementById('currentGradeSelect');
+            if (select) {
+                select.value = String(grade);
+                onGradeSelectChange(grade);
+            }
+        }
+
+        function applyQuotaState(grade, isFull, sessionName, remaining, quota) {
+            var sessionInput = document.getElementById('selectedSessionInput');
+            if (sessionInput && sessionName) {
+                sessionInput.value = sessionName;
+            }
+
+            document.querySelectorAll('.quota-row').forEach(function (row) {
+                row.classList.remove('is-selected');
+                if (String(row.getAttribute('data-grade')) === String(grade)) {
+                    row.classList.add('is-selected');
+                }
+            });
+
+            var warning = document.getElementById('quotaWarning');
+            var submitBtn = document.getElementById('submitBtn');
+            var feedback = document.getElementById('liveQuotaFeedback');
+
+            if (feedback && remaining !== undefined && quota !== undefined) {
+                feedback.textContent = isFull
+                    ? 'Seçilen sınıf düzeyi için kontenjan dolmuştur.'
+                    : 'Kalan kontenjan: ' + remaining + ' / ' + quota + ' kişi';
+            }
+
+            if (isFull) {
+                if (warning) warning.classList.remove('d-none');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('disabled');
+                    submitBtn.textContent = 'Seçilen Sınıf İçin Kontenjan Dolmuştur';
+                }
+            } else {
+                if (warning) warning.classList.add('d-none');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('disabled');
+                    submitBtn.textContent = 'Başvuruyu Tamamla ve Giriş Belgesi Oluştur';
+                }
+            }
+        }
+
+        function onGradeSelectChange(grade) {
+            var select = document.getElementById('currentGradeSelect');
+            if (!select || select.selectedIndex < 0) return;
+
+            var selectedOption = select.options[select.selectedIndex];
+            var fallbackFull = selectedOption.getAttribute('data-full') === 'true';
+            var fallbackSession = selectedOption.getAttribute('data-session');
+            applyQuotaState(grade, fallbackFull, fallbackSession);
+
+            var examIdEl = document.getElementById('examIdInput');
+            if (examIdEl && examIdEl.value) {
+                fetch('/Bursluluk/KontenjanSorgula?examId=' + encodeURIComponent(examIdEl.value) + '&grade=' + encodeURIComponent(grade))
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (data) {
+                        if (data && data.success) {
+                            applyQuotaState(grade, (data.isFull || !data.isOpen), data.session, data.remaining, data.quota);
+                        }
+                    })
+                    .catch(function () { /* keep server-rendered state */ });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var select = document.getElementById('currentGradeSelect');
+            if (select) {
+                onGradeSelectChange(select.value);
+            }
+        });
+    </script>
+}

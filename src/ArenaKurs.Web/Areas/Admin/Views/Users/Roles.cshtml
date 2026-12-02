@@ -1,0 +1,65 @@
+@model List<ArenaKurs.Core.Entities.Role>
+@{
+    ViewData["Title"] = "Roller & Yetki Matrisi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Roller & Yetki Matrisi</h3>
+        <p class="text-muted small mb-0">Sistem rollerinin her bir modül üzerindeki okuma, ekleme, düzenleme ve silme izinleri.</p>
+    </div>
+    <a href="/Admin/Users" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Kullanıcılara Dön
+    </a>
+</div>
+
+<div class="row g-4">
+    @foreach (var role in Model)
+    {
+        <div class="col-lg-6">
+            <div class="admin-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="fw-bold text-navy mb-1">@role.Name</h5>
+                        <p class="text-muted small mb-0">@role.Description</p>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">@role.Users.Count Kullanıcı</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle mb-0 small text-center">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-start">Modül</th>
+                                <th>Görüntüleme</th>
+                                <th>Ekleme</th>
+                                <th>Düzenleme</th>
+                                <th>Silme</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var perm in role.Permissions)
+                            {
+                                <tr>
+                                    <td class="text-start fw-semibold text-navy">@perm.ModuleName</td>
+                                    <td>
+                                        <i class="fa-solid @(perm.CanView ? "fa-circle-check text-success" : "fa-circle-xmark text-muted")"></i>
+                                    </td>
+                                    <td>
+                                        <i class="fa-solid @(perm.CanCreate ? "fa-circle-check text-success" : "fa-circle-xmark text-muted")"></i>
+                                    </td>
+                                    <td>
+                                        <i class="fa-solid @(perm.CanEdit ? "fa-circle-check text-success" : "fa-circle-xmark text-muted")"></i>
+                                    </td>
+                                    <td>
+                                        <i class="fa-solid @(perm.CanDelete ? "fa-circle-check text-danger" : "fa-circle-xmark text-muted")"></i>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

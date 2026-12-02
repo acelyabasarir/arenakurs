@@ -1,0 +1,158 @@
+@model List<ArenaKurs.Core.Entities.CallbackRequest>
+@{
+    ViewData["Title"] = "İletişim & Bilgi Talepleri";
+    var selectedContacted = ViewBag.SelectedContacted as bool?;
+    var search = ViewBag.Search as string;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">İletişim & Bilgi Talepleri (@Model.Count Kayıt)</h3>
+        <p class="text-muted small mb-0">İletişim sayfasından ve web sitesinden gelen veli/öğrenci mesaj ve bilgi talepleri.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Admin/Callbacks/ExportCsv" class="btn btn-outline-success rounded-pill px-3 btn-sm fw-bold">
+            <i class="fa-solid fa-file-excel me-1"></i> Talepleri İndir (CSV)
+        </a>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="admin-card p-3 mb-4">
+    <form action="/Admin/Callbacks" method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@search" class="form-control form-control-sm rounded-pill" placeholder="Ad, soyad, telefon ile ara..." />
+        </div>
+        <div class="col-md-4">
+            <select name="contacted" class="form-select form-select-sm rounded-pill">
+                <option value="">Tüm Talepler</option>
+                <option value="false" selected="@(selectedContacted == false ? "selected" : null)">Bekleyenler (Aranmadı)</option>
+                <option value="true" selected="@(selectedContacted == true ? "selected" : null)">Görüşülenler (Arandı)</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-arena-primary btn-sm rounded-pill w-100 fw-bold">Filtrele</button>
+            <a href="/Admin/Callbacks" class="btn btn-outline-secondary btn-sm rounded-pill" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- Table -->
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Adı Soyadı</th>
+                    <th>Telefon</th>
+                    <th>Hedef / Sınıf</th>
+                    <th>İlgilenilen Program</th>
+                    <th>Tercih Edilen Saat</th>
+                    <th>Talep Tarihi</th>
+                    <th>Durum & Not</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr class="@(!item.IsContacted ? "table-warning" : "")">
+                            <td class="fw-bold text-navy">@item.FullName</td>
+                            <td>
+                                <a href="tel:@item.PhoneNumber" class="fw-bold text-decoration-none">
+                                    <i class="fa-solid fa-phone me-1 text-success"></i> @item.PhoneNumber
+                                </a>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">@item.GradeLevel</span></td>
+                            <td>@item.InterestedProgram</td>
+                            <td>@item.PreferredContactTime</td>
+                            <td class="text-muted">@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (item.IsContacted)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle mb-1 d-inline-block">
+                                        <i class="fa-solid fa-check me-1"></i> Arandı
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(item.AdminResultNotes))
+                                    {
+                                        <div class="text-muted small fst-italic">"@item.AdminResultNotes"</div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Arama Bekliyor</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#noteModal-@item.Id">
+                                    <i class="fa-solid fa-phone me-1"></i> Not Ekle / Güncelle
+                                </button>
+                                <form action="/Admin/Callbacks/Delete/@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu talebi silmek istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Sil">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <!-- Call Notes Modal -->
+                        <div class="modal fade" id="noteModal-@item.Id" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content rounded-4 border-0 shadow-lg">
+                                    <div class="modal-header bg-navy text-white">
+                                        <h5 class="modal-title fw-bold text-white">
+                                            <i class="fa-solid fa-phone text-orange me-2"></i> Görüşme Notu - @item.FullName
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <form action="/Admin/Callbacks/MarkContacted" method="post" class="p-4">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+
+                                        <div class="mb-3">
+                                            <div class="small text-muted mb-1">Aday Telefonu:</div>
+                                            <a href="tel:@item.PhoneNumber" class="fs-5 fw-bold text-navy text-decoration-none">
+                                                @item.PhoneNumber
+                                            </a>
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(item.Email))
+                                        {
+                                            <div class="small text-muted mb-2"><strong>E-Posta:</strong> @item.Email</div>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.Notes))
+                                        {
+                                            <div class="p-2 bg-light rounded-3 small text-muted mb-3 border">
+                                                <strong>Mesaj / Not:</strong> @item.Notes
+                                            </div>
+                                        }
+
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold small text-muted">Danışman Görüşme Sonucu & Not *</label>
+                                            <textarea name="adminNotes" rows="3" class="form-control rounded-3" placeholder="Örn: Veli ile görüşüldü, YKS programı için yarın 15:00'e randevu verildi." required>@item.AdminResultNotes</textarea>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-arena-primary w-100 py-2 rounded-pill fw-bold">
+                                            <i class="fa-solid fa-check me-1"></i> Arandı Olarak İşaretle ve Kaydet
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            Kayıt bulunamadı.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

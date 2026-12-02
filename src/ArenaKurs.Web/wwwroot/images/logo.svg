@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 70" width="320" height="70">
+  <defs>
+    <linearGradient id="arenaNavyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#003e66"/>
+      <stop offset="100%" stop-color="#005C94"/>
+    </linearGradient>
+    <linearGradient id="arenaOrangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F38322"/>
+      <stop offset="100%" stop-color="#d96f13"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Emblem Group -->
+  <g transform="translate(6, 7)">
+    <!-- Base Shape -->
+    <rect x="0" y="0" width="56" height="56" rx="14" fill="url(#arenaNavyGrad)"/>
+    <rect x="2" y="2" width="52" height="52" rx="12" fill="none" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.5"/>
+    
+    <!-- Stylized Geometric "A" -->
+    <path d="M 28 11 L 43 45 L 34.5 45 L 30.5 35.5 L 25.5 35.5 L 21.5 45 L 13 45 Z" fill="#ffffff"/>
+    <path d="M 28 19 L 32.5 30 L 23.5 30 Z" fill="url(#arenaNavyGrad)"/>
+    <!-- Orange Dynamic Chevron Accent -->
+    <path d="M 22 28 L 28 22 L 34 28 L 31.5 30.5 L 28 27 L 24.5 30.5 Z" fill="url(#arenaOrangeGrad)"/>
+  </g>
+  
+  <!-- Typography Group -->
+  <g transform="translate(74, 0)">
+    <text x="0" y="39" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" font-weight="900" font-size="29" letter-spacing="-0.5" fill="#005C94">
+      ARENA<tspan fill="#F38322">KURS</tspan>
+    </text>
+    <text x="1" y="56" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" font-weight="700" font-size="9.5" letter-spacing="2.8" fill="#64748B">
+      EĞİTİM KURUMLARI
+    </text>
+  </g>
+</svg>

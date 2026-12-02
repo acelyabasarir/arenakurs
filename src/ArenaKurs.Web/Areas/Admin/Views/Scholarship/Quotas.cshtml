@@ -1,0 +1,279 @@
+@model List<ArenaKurs.Web.Models.ScholarshipGradeQuota>
+@{
+    var exam = ViewBag.Exam as ArenaKurs.Core.Entities.ScholarshipExam;
+    ViewData["Title"] = $"{exam?.Title} - Sınıf & Kontenjan Yönetimi";
+    var totalQuota = Model.Sum(m => m.Quota);
+    var totalRegistered = Model.Sum(m => m.RegisteredCount);
+    var totalRemaining = Math.Max(0, totalQuota - totalRegistered);
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a href="/Admin/Scholarship/Exams" class="text-decoration-none">Bursluluk Sınavları</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Kontenjan Yönetimi</li>
+            </ol>
+        </nav>
+        <h3 class="fw-bold text-navy mb-1">@exam?.Title</h3>
+        <p class="text-muted small mb-0">Sınıf seviyeleri, kontenjan kapasiteleri, seans saatleri ve anlık başvuru durumları.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-arena-primary rounded-pill px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#newQuotaModal">
+            <i class="fa-solid fa-plus me-1"></i> Yeni Sınıf Seviyesi Ekle
+        </button>
+        <a href="/Admin/Scholarship/Exams" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> Sınavlara Dön
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 mb-4 border-0 shadow-sm" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+        <div class="admin-card p-3 h-100">
+            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Toplam Kontenjan</span>
+            <div class="fs-3 fw-bold text-navy">@totalQuota</div>
+            <span class="small text-muted">Tüm sınıflar geneli</span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="admin-card p-3 h-100">
+            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Kayıtlı Başvuru</span>
+            <div class="fs-3 fw-bold text-success">@totalRegistered</div>
+            <span class="small text-muted">Onaylı başvuru sayısı</span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="admin-card p-3 h-100">
+            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Kalan Kapasite</span>
+            <div class="fs-3 fw-bold text-orange">@totalRemaining</div>
+            <span class="small text-muted">Boş kontenjan</span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="admin-card p-3 h-100">
+            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Doluluk Oranı</span>
+            <div class="fs-3 fw-bold text-primary">
+                @(totalQuota > 0 ? (totalRegistered * 100 / totalQuota) : 0)%
+            </div>
+            <span class="small text-muted">Genel katılım oranı</span>
+        </div>
+    </div>
+</div>
+
+<!-- Grade Quotas Table -->
+<div class="admin-card mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Sınıf Seviyesi</th>
+                    <th>Hedef Sınav</th>
+                    <th>Seans / Saat</th>
+                    <th>Toplam Kontenjan</th>
+                    <th>Kayıtlı</th>
+                    <th>Kalan</th>
+                    <th>Doluluk Grafiği</th>
+                    <th>Başvuru Durumu</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var q in Model)
+                {
+                    var pct = q.Quota > 0 ? Math.Min(100, q.RegisteredCount * 100 / q.Quota) : 0;
+                    <tr>
+                        <td>
+                            <strong class="text-navy fs-6">@q.GradeName</strong>
+                            <span class="badge bg-light text-secondary border ms-2">@q.Grade. Sınıf</span>
+                        </td>
+                        <td><span class="badge bg-light text-navy border">@q.TargetExam</span></td>
+                        <td>
+                            <strong class="text-dark">@q.ExamTime</strong>
+                            <span class="small text-muted d-block">@q.SessionName</span>
+                        </td>
+                        <td>
+                            <span class="fw-bold">@q.Quota</span> kişi
+                        </td>
+                        <td>
+                            <a href="/Admin/Scholarship/Applications?examId=@exam?.Id&grade=@q.Grade" class="badge bg-success-subtle text-success border border-success-subtle fs-6 text-decoration-none">
+                                @q.RegisteredCount Öğrenci
+                            </a>
+                        </td>
+                        <td>
+                            @if (q.IsFull)
+                            {
+                                <span class="badge bg-danger">Kontenjan Doldu</span>
+                            }
+                            else if (q.RemainingQuota <= 10)
+                            {
+                                <span class="badge bg-orange text-white fw-bold">Son @q.RemainingQuota Kontenjan</span>
+                            }
+                            else
+                            {
+                                <span class="fw-bold text-success">@q.RemainingQuota Kişi</span>
+                            }
+                        </td>
+                        <td style="min-width: 140px;">
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar @(pct >= 100 ? "bg-danger" : pct >= 80 ? "bg-orange" : "bg-success")" role="progressbar" style="width: @pct%;" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <span class="small text-muted" style="font-size: 0.72rem;">%@pct Dolu</span>
+                        </td>
+                        <td>
+                            @if (!q.IsOpen)
+                            {
+                                <span class="badge bg-secondary">Kapalı</span>
+                            }
+                            else if (q.IsFull)
+                            {
+                                <span class="badge bg-danger">Otomatik Kapandı (Dolu)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Açık</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#editQuotaModal_@q.Grade">
+                                Düzenle
+                            </button>
+                            <form action="/Admin/Scholarship/DeleteQuota" method="post" class="d-inline" onsubmit="return confirm('@q.GradeName seviyesini silmek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="examId" value="@exam?.Id" />
+                                <input type="hidden" name="grade" value="@q.Grade" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Sil">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <!-- Edit Modal for this Grade -->
+                    <div class="modal fade" id="editQuotaModal_@q.Grade" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content rounded-4 border-0 shadow">
+                                <div class="modal-header bg-navy text-white rounded-top-4">
+                                    <h5 class="modal-title fw-bold text-white">Sınıf Kontenjanını Düzenle: @q.GradeName</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <form action="/Admin/Scholarship/SaveQuota" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="examId" value="@exam?.Id" />
+                                    <input type="hidden" name="Grade" value="@q.Grade" />
+
+                                    <div class="modal-body p-4">
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-bold text-muted">Sınıf Başlığı *</label>
+                                            <input type="text" name="GradeName" value="@q.GradeName" class="form-control rounded-3" required />
+                                        </div>
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-6">
+                                                <label class="form-label small fw-bold text-muted">Kontenjan (Kişi) *</label>
+                                                <input type="number" min="0" max="1000" name="Quota" value="@q.Quota" class="form-control rounded-3" required />
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small fw-bold text-muted">Sınav Saati *</label>
+                                                <input type="text" name="ExamTime" value="@q.ExamTime" class="form-control rounded-3" placeholder="10:00" required />
+                                            </div>
+                                        </div>
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-6">
+                                                <label class="form-label small fw-bold text-muted">Seans Adı</label>
+                                                <input type="text" name="SessionName" value="@q.SessionName" class="form-control rounded-3" placeholder="1. Seans (10:00)" />
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small fw-bold text-muted">Hedef Sınav</label>
+                                                <input type="text" name="TargetExam" value="@q.TargetExam" class="form-control rounded-3" placeholder="LGS / YKS / TYT" />
+                                            </div>
+                                        </div>
+                                        <div class="form-check form-switch mt-3">
+                                            <input class="form-check-input" type="checkbox" name="IsOpen" value="true" id="isOpenCheck_@q.Grade" @(q.IsOpen ? "checked" : "")>
+                                            <label class="form-check-label fw-semibold" for="isOpenCheck_@q.Grade">Bu Sınıf Seviyesinde Başvuru Alımına Açık</label>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0 p-4 pt-0">
+                                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">İptal</button>
+                                        <button type="submit" class="btn btn-arena-primary rounded-pill px-4 fw-bold">Kaydet</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal: New Grade Level -->
+<div class="modal fade" id="newQuotaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-navy text-white rounded-top-4">
+                <h5 class="modal-title fw-bold text-white">Yeni Sınıf Seviyesi ve Kontenjan Ekle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/Admin/Scholarship/SaveQuota" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="examId" value="@exam?.Id" />
+
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Sınıf Numarası / Kodu (4-12) *</label>
+                        <select name="Grade" class="form-select rounded-3" required>
+                            <option value="8">8. Sınıf (LGS)</option>
+                            <option value="9">9. Sınıf (Lise 1)</option>
+                            <option value="10">10. Sınıf (Lise 2)</option>
+                            <option value="11">11. Sınıf (YKS Ön Hazırlık)</option>
+                            <option value="12">12. Sınıf & Mezun (YKS Şampiyonluk)</option>
+                            <option value="7">7. Sınıf (LGS Ön Hazırlık)</option>
+                            <option value="6">6. Sınıf</option>
+                            <option value="5">5. Sınıf</option>
+                            <option value="4">4. Sınıf</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Sınıf Tanım Adı *</label>
+                        <input type="text" name="GradeName" class="form-control rounded-3" placeholder="Örn: 12. Sınıf & Mezun (YKS Şampiyonluk Grubu)" required />
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Kontenjan (Kişi) *</label>
+                            <input type="number" min="1" max="1000" name="Quota" value="100" class="form-control rounded-3" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Sınav Saati *</label>
+                            <input type="text" name="ExamTime" value="10:00" class="form-control rounded-3" placeholder="10:00" required />
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Seans Adı</label>
+                            <input type="text" name="SessionName" value="1. Seans (10:00)" class="form-control rounded-3" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Hedef Sınav</label>
+                            <input type="text" name="TargetExam" value="YKS / LGS" class="form-control rounded-3" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-arena-primary rounded-pill px-4 fw-bold">Sınıfı Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

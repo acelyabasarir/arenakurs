@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " | " : "")Arena Kurs - Bursa Nilüfer YKS & LGS Hazırlık Merkezi</title>
+    <meta name="description" content="@(ViewData["MetaDescription"] ?? "Arena Kurs Bursa Nilüfer şubeleriyle YKS ve LGS hazırlığında disiplinli eğitim, ölçme-değerlendirme ve birebir soru çözümü.")" />
+
+    <!-- Favicon & Brand Icons -->
+    <link rel="icon" type="image/jpeg" href="/images/arena-kurs-logo.jpeg" />
+    <link rel="shortcut icon" href="/images/arena-kurs-logo.jpeg" />
+    <link rel="apple-touch-icon" href="/images/arena-kurs-logo.jpeg" />
+
+    <!-- Google Fonts: Montserrat (Display) + Inter (Editorial Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Swiper.js Slider CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <!-- Shared Corporate Design System -->
+    <link rel="stylesheet" href="/css/arena-design-system.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --arena-navy: #005C94;
+            --arena-navy-dark: #004773;
+            --arena-orange: #F38322;
+            --arena-orange-hover: #D66B10;
+            --arena-dark: #005C94;
+            --arena-gray: #3A6B91;
+            --arena-light: #F4F8FB;
+            --arena-border: rgba(0, 92, 148, 0.18);
+            --bs-primary: #005C94;
+            --bs-primary-rgb: 0, 92, 148;
+            --bs-link-color: #005C94;
+            --bs-link-hover-color: #F38322;
+        }
+
+        .btn-primary {
+            background-color: var(--arena-navy) !important;
+            border-color: var(--arena-navy) !important;
+            color: #ffffff !important;
+            border-radius: 3px;
+        }
+        .btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+            background-color: var(--arena-navy-dark) !important;
+            border-color: var(--arena-navy-dark) !important;
+        }
+        .btn-outline-primary {
+            color: var(--arena-navy) !important;
+            border-color: var(--arena-navy) !important;
+            border-radius: 3px;
+        }
+        .btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary:active {
+            background-color: var(--arena-navy) !important;
+            border-color: var(--arena-navy) !important;
+            color: #ffffff !important;
+        }
+        .bg-navy { background-color: var(--arena-navy) !important; color: #ffffff; }
+        .bg-navy-dark { background-color: var(--arena-navy-dark) !important; color: #ffffff; }
+        .bg-orange { background-color: var(--arena-orange) !important; color: #ffffff; }
+        .text-navy { color: var(--arena-navy) !important; }
+        .text-orange { color: var(--arena-orange) !important; }
+        .text-primary { color: var(--arena-navy) !important; }
+
+        .btn-arena-primary {
+            background-color: var(--arena-navy);
+            color: #ffffff;
+            font-family: var(--ak-font-display);
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 0.72rem 1.45rem;
+            border-radius: 3px;
+            border: 1px solid var(--arena-navy);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-arena-primary:hover {
+            background-color: var(--arena-navy-dark);
+            border-color: var(--arena-navy-dark);
+            color: #ffffff;
+        }
+
+        .btn-arena-accent {
+            background-color: var(--arena-orange);
+            color: #ffffff;
+            font-family: var(--ak-font-display);
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 0.72rem 1.45rem;
+            border-radius: 3px;
+            border: 1px solid var(--arena-orange);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-arena-accent:hover {
+            background-color: var(--arena-orange-hover);
+            border-color: var(--arena-orange-hover);
+            color: #ffffff;
+        }
+
+        /* Corporate Navigation Bar */
+        .main-navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--arena-border);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+
+        .ak-nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 76px;
+            gap: 20px;
+        }
+
+        .main-navbar .nav-link {
+            font-family: var(--ak-font-display);
+            font-weight: 600;
+            font-size: 0.83rem;
+            letter-spacing: 0.01em;
+            color: var(--arena-navy) !important;
+            padding: 0.65rem 0.75rem !important;
+            border-radius: 0;
+            white-space: nowrap;
+            position: relative;
+            transition: color 0.2s ease;
+        }
+
+        .main-navbar .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0.75rem;
+            right: 0.75rem;
+            bottom: 4px;
+            height: 2px;
+            background-color: var(--arena-orange);
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform 0.24s var(--ak-ease);
+        }
+
+        .main-navbar .nav-link:hover,
+        .main-navbar .nav-link.active {
+            color: var(--arena-navy) !important;
+            background-color: transparent !important;
+        }
+
+        .main-navbar .nav-link:hover::after,
+        .main-navbar .nav-link.active::after {
+            transform: scaleX(1);
+        }
+
+        .nav-link-bursluluk {
+            background-color: var(--arena-orange) !important;
+            color: #ffffff !important;
+            font-family: var(--ak-font-display) !important;
+            font-weight: 700 !important;
+            font-size: 0.8rem !important;
+            letter-spacing: 0.03em;
+            padding: 0.62rem 1.15rem !important;
+            border-radius: 3px !important;
+            border: 1px solid var(--arena-orange) !important;
+            transition: background-color 0.2s ease !important;
+        }
+
+        .nav-link-bursluluk::after {
+            display: none !important;
+        }
+
+        .nav-link-bursluluk:hover {
+            background-color: var(--arena-orange-hover) !important;
+            border-color: var(--arena-orange-hover) !important;
+            color: #ffffff !important;
+        }
+
+        .main-navbar li.dropdown,
+        .main-navbar .nav-item.dropdown,
+        .main-navbar .nav-dropdown {
+            position: relative;
+        }
+
+        .ak-dropdown-menu {
+            border: 1px solid var(--arena-border) !important;
+            border-top: 2px solid var(--arena-navy) !important;
+            border-radius: 2px !important;
+            box-shadow: 0 16px 36px rgba(0, 92, 148, 0.12) !important;
+            padding: 0.4rem 0 !important;
+            min-width: 280px !important;
+            background: #ffffff;
+        }
+
+        .ak-dropdown-menu .dropdown-item {
+            font-family: var(--ak-font-sans);
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--arena-navy);
+            padding: 0.68rem 1.25rem;
+            border-bottom: 1px solid rgba(0, 92, 148, 0.10);
+        }
+
+        .ak-dropdown-menu li:last-child .dropdown-item {
+            border-bottom: none;
+        }
+
+        .ak-dropdown-menu .dropdown-item:hover {
+            background-color: var(--ak-stone);
+            color: var(--arena-orange);
+        }
+
+        /* Mobile & Tablet Off-Canvas Drawer (Strictly Corporate Navy #005C94) */
+        .arena-mobile-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            height: 100dvh;
+            width: 320px;
+            max-width: 86vw;
+            z-index: 9999;
+            transform: translateX(100%);
+            transition: transform 0.28s var(--ak-ease);
+            background-color: var(--arena-navy);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            visibility: hidden;
+        }
+        .arena-mobile-drawer.active {
+            transform: translateX(0);
+            visibility: visible;
+        }
+        .arena-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 52, 84, 0.56);
+            z-index: 9998;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .arena-drawer-backdrop.active { opacity: 1; visibility: visible; }
+        body.drawer-open #arenaDrawerToggle {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        .arena-drawer-header {
+            background-color: var(--arena-navy);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .arena-drawer-link {
+            color: #ffffff !important;
+            text-decoration: none !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0.9rem 0.4rem !important;
+            font-family: var(--ak-font-display);
+            font-weight: 600 !important;
+            font-size: 0.92rem !important;
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+            text-align: left !important;
+            transition: color 0.18s ease, padding-left 0.18s ease;
+        }
+        .arena-drawer-link:hover,
+        .arena-drawer-link:focus-visible {
+            color: var(--arena-orange) !important;
+        }
+        .arena-drawer-link.is-active {
+            color: var(--arena-orange) !important;
+            border-left: 3px solid var(--arena-orange) !important;
+            padding-left: 0.75rem !important;
+        }
+        .arena-drawer-link[aria-expanded="true"] .transition-icon { transform: rotate(180deg); }
+        .transition-icon { transition: transform 0.22s ease; color: #ffffff !important; }
+        .arena-drawer-sublist {
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 2px solid var(--arena-orange);
+            margin: 0.4rem 0 0.6rem !important;
+            padding: 0.35rem 0 0.35rem 0.85rem !important;
+        }
+        .arena-drawer-sublink {
+            color: rgba(255, 255, 255, 0.92) !important;
+            text-decoration: none !important;
+            display: block;
+            padding: 0.48rem 0 !important;
+            font-size: 0.85rem !important;
+        }
+        .arena-drawer-sublink:hover,
+        .arena-drawer-sublink:focus-visible {
+            color: var(--arena-orange) !important;
+        }
+        .arena-drawer-bursluluk-btn {
+            background-color: var(--arena-orange) !important;
+            color: #ffffff !important;
+            font-family: var(--ak-font-display);
+            font-weight: 700;
+            font-size: 0.94rem;
+            border-radius: 3px;
+            padding: 0.9rem 1rem;
+            display: block;
+            width: 100%;
+            text-align: center;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+        }
+        .arena-drawer-bursluluk-btn:hover,
+        .arena-drawer-bursluluk-btn:focus-visible {
+            background-color: var(--arena-orange-hover) !important;
+            color: #ffffff !important;
+        }
+
+        @@media (max-width: 1280px) {
+            .main-navbar .navbar-collapse { display: none !important; }
+            .main-navbar .navbar-toggler { display: block !important; }
+        }
+        @@media (min-width: 1280.02px) and (max-width: 1420px) {
+            .main-navbar .nav-link { font-size: 0.78rem !important; padding: 0.55rem 0.54rem !important; }
+        }
+        @@media (min-width: 1280.02px) {
+            .main-navbar .navbar-collapse { display: flex !important; flex-basis: auto; }
+            .main-navbar .navbar-toggler { display: none !important; }
+            .main-navbar .navbar-nav { flex-direction: row !important; align-items: center !important; }
+            .main-navbar .dropdown-menu {
+                position: absolute !important;
+                top: calc(100% + 1px) !important;
+                left: 0 !important;
+                z-index: 1050 !important;
+                margin: 0 !important;
+            }
+            .arena-mobile-drawer, .arena-drawer-backdrop { display: none !important; }
+        }
+
+        /* Corporate Footer (Strictly Arena Navy #005C94) */
+        .ak-footer {
+            background-color: var(--arena-navy);
+            color: #ffffff;
+            padding-top: clamp(52px, 6vw, 84px);
+            padding-bottom: 30px;
+            border-top: 3px solid var(--arena-orange);
+            width: 100%;
+        }
+
+        .ak-footer-top {
+            display: grid;
+            grid-template-columns: 1.15fr 0.7fr 0.7fr 1.45fr;
+            gap: clamp(28px, 3.5vw, 52px);
+            padding-bottom: 44px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .ak-footer-label {
+            font-family: var(--ak-font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        .ak-footer-desc {
+            color: rgba(255, 255, 255, 0.86) !important;
+            line-height: 1.65;
+            max-width: 340px;
+        }
+
+        .ak-footer-links {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ak-footer-links a {
+            color: rgba(255, 255, 255, 0.88);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+            display: inline-block;
+        }
+
+        .ak-footer-links a:hover {
+            color: var(--arena-orange);
+        }
+
+        .ak-footer-branch-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ak-footer-branch-row {
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .ak-footer-branch-row:first-child {
+            padding-top: 0;
+        }
+
+        .ak-footer-branch-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .ak-footer-branch-title {
+            font-family: var(--ak-font-display);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+        }
+
+        .ak-footer-branch-addr {
+            font-size: 0.84rem;
+            color: rgba(255, 255, 255, 0.84);
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        .ak-footer-branch-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 0.84rem;
+            font-variant-numeric: tabular-nums;
+            color: rgba(255, 255, 255, 0.84);
+        }
+
+        .ak-footer-branch-meta a {
+            color: #FFFFFF;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .ak-footer-branch-meta a:hover {
+            color: var(--arena-orange);
+        }
+
+        .ak-footer-bottom {
+            padding-top: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.84);
+        }
+
+        .ak-footer-bottom a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+        }
+
+        .ak-footer-bottom a:hover {
+            color: var(--arena-orange);
+        }
+
+        .ak-footer-social {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .ak-footer-social a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--ak-font-display);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+            padding-bottom: 2px;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .ak-footer-social a:hover {
+            color: var(--arena-orange);
+            border-color: var(--arena-orange);
+        }
+
+        @@media (max-width: 1100px) {
+            .ak-footer-top {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @@media (max-width: 767px) {
+            .ak-footer-top {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+            .ak-footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+<body class="ak-public-body">
+
+    <!-- Mobile Drawer Backdrop -->
+    <div id="arenaDrawerBackdrop" class="arena-drawer-backdrop"></div>
+
+    <!-- Mobile Off-Canvas Slide-in Drawer (Corporate Navy #005C94) -->
+    <div id="arenaMobileDrawer" class="arena-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobil Navigasyon Menüsü" aria-hidden="true">
+        <div class="arena-drawer-header d-flex justify-content-between align-items-center px-4 py-3">
+            <a href="/" class="d-flex align-items-center">
+                <img src="/images/arena-kurs-logo.jpeg" alt="Arena Kurs" height="36" class="bg-white p-1" style="object-fit: contain; max-height: 38px; border-radius: 2px;" />
+            </a>
+            <button type="button" class="btn btn-link text-white text-decoration-none p-1 fs-4 lh-1 shadow-none" id="arenaDrawerClose" aria-label="Menüyü Kapat">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="arena-drawer-body px-4 py-3 overflow-y-auto flex-grow-1">
+            <ul class="list-unstyled mb-0 d-flex flex-column">
+                <li class="w-100"><a href="/" class="arena-drawer-link">Ana Sayfa</a></li>
+                <li class="w-100">
+                    <button type="button" class="arena-drawer-link" data-bs-toggle="collapse" data-bs-target="#drawerPrograms" aria-expanded="false" aria-controls="drawerPrograms">
+                        <span>Programlar</span>
+                        <i class="fa-solid fa-chevron-down small transition-icon text-white"></i>
+                    </button>
+                    <div class="collapse" id="drawerPrograms">
+                        <ul class="list-unstyled arena-drawer-sublist">
+                            <li><a href="/Programlar/yks-hazirlik-kursu" class="arena-drawer-sublink">YKS Şampiyonluk (12 &amp; Mezun)</a></li>
+                            <li><a href="/Programlar/lgs-hazirlik-kursu" class="arena-drawer-sublink">LGS Şampiyonluk (8. Sınıf)</a></li>
+                            <li><a href="/Programlar/ara-sinif-destek-programi" class="arena-drawer-sublink">Ara Sınıf Akademik Destek (9-10-11)</a></li>
+                            <li><a href="/Programlar" class="arena-drawer-sublink text-orange fw-bold">Tüm Programları İncele &rarr;</a></li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="w-100"><a href="/#sinav-sayaci" class="arena-drawer-link">Sayaç</a></li>
+                <li class="w-100"><a href="/PuanHesaplama" class="arena-drawer-link">Puan Hesaplama</a></li>
+                <li class="w-100"><a href="/Blog" class="arena-drawer-link">Rehberlik &amp; Blog</a></li>
+                <li class="w-100"><a href="/MezunlarDernegi" class="arena-drawer-link">Mezunlar Derneği</a></li>
+                <li class="w-100"><a href="/InsanKaynaklari" class="arena-drawer-link">İnsan Kaynakları</a></li>
+                <li class="w-100"><a href="/Iletisim" class="arena-drawer-link border-0">İletişim</a></li>
+            </ul>
+            <div class="mt-4 pt-2 pb-4">
+                <a href="/Bursluluk" class="arena-drawer-bursluluk-btn">
+                    Bursluluk Sınavı Başvurusu
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar main-navbar">
+        <div class="ak-container ak-nav-inner">
+            <a class="navbar-brand d-flex align-items-center m-0 py-1" href="/">
+                <img src="/images/arena-kurs-logo.jpeg" alt="Arena Kurs" height="44" style="object-fit: contain; max-height: 46px;" class="arena-logo-main" />
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none px-2" type="button" id="arenaDrawerToggle" aria-label="Menüyü Aç" aria-controls="arenaMobileDrawer" aria-expanded="false">
+                <i class="fa-solid fa-bars-staggered text-navy fs-4"></i>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="arenaNav">
+                <ul class="navbar-nav align-items-xl-center gap-xl-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Ana Sayfa</a>
+                    </li>
+                    <li class="nav-item dropdown nav-dropdown">
+                        <button type="button" class="nav-link dropdown-toggle bg-transparent border-0" data-bs-toggle="dropdown" aria-expanded="false">
+                            Programlar
+                        </button>
+                        <ul class="dropdown-menu ak-dropdown-menu">
+                            <li><a class="dropdown-item" href="/Programlar/yks-hazirlik-kursu">YKS Şampiyonluk (12 &amp; Mezun)</a></li>
+                            <li><a class="dropdown-item" href="/Programlar/lgs-hazirlik-kursu">LGS Şampiyonluk (8. Sınıf)</a></li>
+                            <li><a class="dropdown-item" href="/Programlar/ara-sinif-destek-programi">Ara Sınıf Akademik Destek (9-10-11)</a></li>
+                            <li><a class="dropdown-item text-navy fw-bold" href="/Programlar">Tüm Programlar &rarr;</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/#sinav-sayaci">Sayaç</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/PuanHesaplama">Puan Hesaplama</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Blog">Rehberlik &amp; Blog</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/MezunlarDernegi">Mezunlar Derneği</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/InsanKaynaklari">İnsan Kaynakları</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Iletisim">İletişim</a>
+                    </li>
+                    <li class="nav-item ms-xl-2">
+                        <a class="nav-link nav-link-bursluluk" href="/Bursluluk">
+                            Bursluluk Sınavı
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Global Toast Alerts -->
+    @if (TempData["Success"] != null || TempData["CallbackSuccess"] != null || TempData["ScholarshipSuccess"] != null)
+    {
+        <div class="ak-container mt-3">
+            <div class="alert alert-success alert-dismissible fade show border-0 border-start border-4 border-success d-flex align-items-center justify-content-between" role="alert" style="border-radius: 2px; background: #ECFDF5; color: #065F46;">
+                <div>@(TempData["Success"] ?? TempData["CallbackSuccess"] ?? TempData["ScholarshipSuccess"])</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        </div>
+    }
+    @if (TempData["Error"] != null || TempData["CallbackError"] != null || TempData["ScholarshipError"] != null)
+    {
+        <div class="ak-container mt-3">
+            <div class="alert alert-danger alert-dismissible fade show border-0 border-start border-4 border-danger d-flex align-items-center justify-content-between" role="alert" style="border-radius: 2px; background: #FEF2F2; color: #991B1B;">
+                <div>@(TempData["Error"] ?? TempData["CallbackError"] ?? TempData["ScholarshipError"])</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        </div>
+    }
+
+    <!-- Main Content -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- Corporate Navy Footer (#005C94) -->
+    <footer class="ak-footer">
+        <div class="ak-container">
+            <div class="ak-footer-top">
+                <div>
+                    <a href="/" class="d-inline-block mb-3">
+                        <div class="bg-white p-2 d-inline-block" style="border-radius: 2px;">
+                            <img src="/images/arena-kurs-logo.jpeg" alt="Arena Kurs" height="40" style="object-fit: contain; display: block;" class="arena-logo-footer" />
+                        </div>
+                    </a>
+                    <p class="small mb-0 ak-footer-desc">
+                        Arena Kurs Bursa, Nilüfer'deki üç eğitim şubesiyle YKS ve LGS hazırlığında ölçülebilir takip, düzenli deneme analizi ve birebir soru çözümü sunan akademik hazırlık merkezidir.
+                    </p>
+                    <div class="ak-footer-social">
+                        <a href="https://www.instagram.com/arenakursbursa" target="_blank" rel="noopener noreferrer">
+                            <i class="fa-brands fa-instagram"></i> Instagram &#8599;
+                        </a>
+                        <a href="https://www.youtube.com/arenakursbursa" target="_blank" rel="noopener noreferrer">
+                            <i class="fa-brands fa-youtube"></i> YouTube &#8599;
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="ak-footer-label">Programlarımız</div>
+                    <ul class="ak-footer-links">
+                        <li><a href="/Programlar/yks-hazirlik-kursu">YKS Şampiyonluk</a></li>
+                        <li><a href="/Programlar/lgs-hazirlik-kursu">LGS 8. Sınıf</a></li>
+                        <li><a href="/Programlar/ara-sinif-destek-programi">Ara Sınıf Takviye</a></li>
+                        <li><a href="/PuanHesaplama">Puan Hesaplama</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="ak-footer-label">Kurumsal</div>
+                    <ul class="ak-footer-links">
+                        <li><a href="/#sinav-sayaci">Sınav Sayacı</a></li>
+                        <li><a href="/Bursluluk">Bursluluk Sınavı</a></li>
+                        <li><a href="/Blog">Rehberlik &amp; Blog</a></li>
+                        <li><a href="/MezunlarDernegi">Mezunlar Derneği</a></li>
+                        <li><a href="/InsanKaynaklari">İnsan Kaynakları</a></li>
+                        <li><a href="/Hakkimizda">Hakkımızda</a></li>
+                        <li><a href="/Iletisim">İletişim &amp; Şubeler</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="ak-footer-label">Nilüfer Şubelerimiz</div>
+                    <div class="ak-footer-branch-list">
+                        <div class="ak-footer-branch-row">
+                            <div class="ak-footer-branch-title">Arena Eşit Ağırlık Şubesi</div>
+                            <div class="ak-footer-branch-addr">Üçevler Mah. Ritim Sk. No:12 Ofismer 2 İş Merkezi, Nilüfer / Bursa</div>
+                            <div class="ak-footer-branch-meta">
+                                <a href="tel:+902245022197">(0224) 502 21 97</a>
+                                <span>09:00 – 19:30</span>
+                            </div>
+                        </div>
+                        <div class="ak-footer-branch-row">
+                            <div class="ak-footer-branch-title">Arena Fen Şubesi (Sayısal)</div>
+                            <div class="ak-footer-branch-addr">Bayraktepe Sk. No:17, Nilüfer / Bursa</div>
+                            <div class="ak-footer-branch-meta">
+                                <a href="tel:+902245029222">(0224) 502 92 22</a>
+                                <span>09:00 – 19:30</span>
+                            </div>
+                        </div>
+                        <div class="ak-footer-branch-row">
+                            <div class="ak-footer-branch-title">Arena LGS / Ortaokul Şubesi</div>
+                            <div class="ak-footer-branch-addr">Konak Mah. Kuşburnu Sokak No:2, Nilüfer / Bursa</div>
+                            <div class="ak-footer-branch-meta">
+                                <a href="tel:+902244512736">(0224) 451 27 36</a>
+                                <span>09:00 – 19:30</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ak-footer-bottom">
+                <div>&copy; @DateTime.UtcNow.Year Arena Kurs Eğitim Kurumları. Tüm hakları saklıdır.</div>
+                <div class="d-flex flex-wrap justify-content-center gap-4">
+                    <a href="/KVKK">KVKK Aydınlatma Metni</a>
+                    <a href="/Gizlilik">Gizlilik Politikası</a>
+                    <a href="/CerezPolitikasi">Çerez Politikası</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Mobile Drawer + Active Link Highlight + Focus & Resize Management + Scroll Reveal -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const drawerToggle = document.getElementById('arenaDrawerToggle');
+            const drawerClose = document.getElementById('arenaDrawerClose');
+            const drawer = document.getElementById('arenaMobileDrawer');
+            const backdrop = document.getElementById('arenaDrawerBackdrop');
+
+            function openDrawer() {
+                if (drawer && backdrop) {
+                    drawer.classList.add('active');
+                    drawer.setAttribute('aria-hidden', 'false');
+                    backdrop.classList.add('active');
+                    document.body.classList.add('drawer-open');
+                    document.body.style.overflow = 'hidden';
+                    if (drawerToggle) drawerToggle.setAttribute('aria-expanded', 'true');
+                    if (drawerClose) drawerClose.focus();
+                }
+            }
+
+            function closeDrawer(restoreFocus) {
+                if (drawer && backdrop) {
+                    const wasOpen = drawer.classList.contains('active');
+                    drawer.classList.remove('active');
+                    drawer.setAttribute('aria-hidden', 'true');
+                    backdrop.classList.remove('active');
+                    document.body.classList.remove('drawer-open');
+                    document.body.style.overflow = '';
+                    if (drawerToggle) drawerToggle.setAttribute('aria-expanded', 'false');
+                    if (restoreFocus && wasOpen && drawerToggle) drawerToggle.focus();
+                }
+            }
+
+            if (drawerToggle) {
+                drawerToggle.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openDrawer();
+                });
+            }
+            if (drawerClose) {
+                drawerClose.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    closeDrawer(true);
+                });
+            }
+            if (backdrop) {
+                backdrop.addEventListener('click', function () {
+                    closeDrawer(true);
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && drawer && drawer.classList.contains('active')) {
+                    closeDrawer(true);
+                }
+            });
+            window.addEventListener('orientationchange', function () {
+                if (drawer && drawer.classList.contains('active')) closeDrawer(false);
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 1280 && drawer && drawer.classList.contains('active')) {
+                    closeDrawer(false);
+                }
+            });
+            if (drawer) {
+                drawer.querySelectorAll('a:not([data-bs-toggle])').forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        closeDrawer(false);
+                    });
+                });
+            }
+
+            // Active navigation state (Desktop & Mobile Drawer)
+            const path = window.location.pathname.toLowerCase();
+            document.querySelectorAll('.main-navbar .nav-link').forEach(function (link) {
+                const href = (link.getAttribute('href') || '').toLowerCase();
+                if (!href || href === '/#sinav-sayaci') return;
+                if ((href === '/' && path === '/') || (href !== '/' && path.startsWith(href))) {
+                    link.classList.add('active');
+                }
+            });
+            if (drawer) {
+                drawer.querySelectorAll('.arena-drawer-link').forEach(function (link) {
+                    const href = (link.getAttribute('href') || '').toLowerCase();
+                    if (!href || href === '/#sinav-sayaci') return;
+                    if ((href === '/' && path === '/') || (href !== '/' && path.startsWith(href))) {
+                        link.classList.add('is-active');
+                    }
+                });
+            }
+
+            // Controlled editorial reveal observer
+            const revealEls = document.querySelectorAll('[data-reveal]');
+            if (revealEls.length > 0) {
+                if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    const io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('is-visible');
+                                io.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+                    revealEls.forEach(function (el) { io.observe(el); });
+                } else {
+                    revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+                }
+            }
+        });
+    </script>
+
+    <!-- Swiper.js Slider JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

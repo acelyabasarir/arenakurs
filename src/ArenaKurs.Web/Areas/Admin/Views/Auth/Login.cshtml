@@ -1,0 +1,108 @@
+@{
+    ViewData["Title"] = "Yönetim Paneli Girişi";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yönetim Paneli Girişi | Arena Kurs</title>
+    <link rel="icon" type="image/jpeg" href="/images/arena-kurs-logo.jpeg" />
+    <link rel="shortcut icon" href="/images/arena-kurs-logo.jpeg" />
+    <link rel="apple-touch-icon" href="/images/arena-kurs-logo.jpeg" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #0b1a28 0%, #003e66 50%, #005C94 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-card {
+            max-width: 440px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+        .login-header {
+            background-color: #0b1a28;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 4px solid #F38322;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="login-header">
+            <div class="mb-3">
+                <div class="bg-white p-2 rounded-3 d-inline-block shadow-sm">
+                    <img src="/images/arena-kurs-logo.jpeg" alt="Arena Kurs" height="48" style="object-fit: contain; display: block;" />
+                </div>
+            </div>
+            <h5 class="text-white fw-bold mb-1">ARENA KURS</h5>
+            <span class="text-white-50 small fw-semibold">Kurumsal Yönetim Paneli</span>
+        </div>
+
+        <div class="p-4 p-md-5">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger rounded-3 py-2 px-3 small mb-4" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> @ViewBag.Error
+                </div>
+            }
+
+            <form action="/Admin/Auth/Login" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-muted">Kullanıcı Adı veya E-Posta</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-user text-muted"></i></span>
+                        <input type="text" name="usernameOrEmail" class="form-control border-start-0 py-2" placeholder="admin@arenakurs.com" value="superadmin" required autofocus />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label fw-semibold small text-muted mb-0">Şifre</label>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                        <input type="password" name="password" class="form-control border-start-0 py-2" placeholder="••••••••" value="Arena2025!*" required />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm mb-3" style="background-color: #005C94; border-color: #005C94;">
+                    <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Güvenli Giriş Yap
+                </button>
+
+                <div class="p-3 bg-light rounded-3 text-center small text-muted border">
+                    <div class="fw-bold text-navy mb-1"><i class="fa-solid fa-shield-halved text-success me-1"></i> Başlangıç Giriş Bilgileri</div>
+                    <div>Kullanıcı: <code>superadmin</code></div>
+                    <div>Şifre: <code>Arena2025!*</code></div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="/" class="text-decoration-none small text-muted">
+                        <i class="fa-solid fa-globe me-1"></i> Web Sitesine Geri Dön
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

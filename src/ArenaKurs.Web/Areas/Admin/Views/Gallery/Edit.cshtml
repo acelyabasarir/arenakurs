@@ -1,0 +1,106 @@
+@model ArenaKurs.Core.Entities.GalleryPhoto
+@{
+    ViewData["Title"] = "Fotoğrafı Düzenle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Fotoğrafı Düzenle</h3>
+        <p class="text-muted small mb-0">@Model.Title</p>
+    </div>
+    <a href="/Admin/Gallery" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Galeriye Dön
+    </a>
+</div>
+
+<div class="admin-card max-w-800">
+    <form action="/Admin/Gallery/Edit/@Model.Id" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" value="@Model.Id" />
+
+        <div class="mb-4 p-3 bg-light rounded-3 border">
+            <label class="form-label fw-bold small text-muted d-block">Mevcut Görsel</label>
+            <div class="ratio ratio-16x9 rounded-3 overflow-hidden bg-white max-w-400 mb-3 border shadow-sm">
+                <img id="currentGalleryImg" src="@Model.ImageUrl" alt="@Model.Title" class="object-fit-cover w-100 h-100" />
+            </div>
+            <label class="form-label fw-bold small text-navy mb-1"><i class="fa-solid fa-cloud-arrow-up me-1 text-orange"></i> Görseli Değiştir (Yeni Dosya Seç)</label>
+            <input type="file" name="ImageFile" class="form-control rounded-3 mb-1" accept="image/*" onchange="previewGalleryFile(this)" />
+            <div class="form-text small text-muted">Yeni bir görsel seçmezseniz mevcut görseliniz korunacaktır.</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Fotoğraf Başlığı *</label>
+            <input type="text" name="Title" value="@Model.Title" class="form-control rounded-3" required />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Kategori *</label>
+                <select name="Category" class="form-select rounded-3">
+                    <option value="Sınıflar & Derslikler" selected="@(Model.Category == "Sınıflar & Derslikler")">Sınıflar & Derslikler</option>
+                    <option value="Kütüphane & Etüt" selected="@(Model.Category == "Kütüphane & Etüt")">Kütüphane & Etüt</option>
+                    <option value="Soru Çözüm Ofisleri" selected="@(Model.Category == "Soru Çözüm Ofisleri")">Soru Çözüm Ofisleri</option>
+                    <option value="Seminer & Rehberlik" selected="@(Model.Category == "Seminer & Rehberlik")">Seminer & Rehberlik</option>
+                    <option value="Şube & Sosyal Alanlar" selected="@(Model.Category == "Şube & Sosyal Alanlar")">Şube & Sosyal Alanlar</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">İlgili Şube *</label>
+                <select name="Branch" class="form-select rounded-3">
+                    <option value="Her İki Şube" selected="@(Model.Branch == "Her İki Şube")">Her İki Şube</option>
+                    <option value="Arena Eşit Ağırlık Şubesi" selected="@(Model.Branch == "Arena Eşit Ağırlık Şubesi")">Arena Eşit Ağırlık Şubesi (Üçevler)</option>
+                    <option value="Arena Fen Şubesi (Sayısal)" selected="@(Model.Branch == "Arena Fen Şubesi (Sayısal)")">Arena Fen Şubesi (Bayraktepe)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Veya Görsel URL'si (Doğrudan Bağlantı)</label>
+            <input type="url" name="ImageUrl" value="@Model.ImageUrl" class="form-control rounded-3" />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Görüntülenme Sırası</label>
+                <input type="number" name="DisplayOrder" value="@Model.DisplayOrder" class="form-control rounded-3" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Açıklama</label>
+                <input type="text" name="Description" value="@Model.Description" class="form-control rounded-3" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="IsFeatured" value="true" id="featuredCheck" @(Model.IsFeatured ? "checked" : "")>
+                    <label class="form-check-label fw-semibold" for="featuredCheck">Öne Çıkarılan Fotoğraf</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="activeCheck" @(Model.IsActive ? "checked" : "")>
+                    <label class="form-check-label fw-semibold" for="activeCheck">Aktif / Galeride Yayınlansın</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-arena-primary rounded-pill px-5 py-2 fw-bold">
+            <i class="fa-solid fa-save me-1"></i> Değişiklikleri Kaydet
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function previewGalleryFile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('currentGalleryImg').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

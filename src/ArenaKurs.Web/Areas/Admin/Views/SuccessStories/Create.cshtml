@@ -1,0 +1,87 @@
+@model ArenaKurs.Core.Entities.SuccessStory
+@{
+    ViewData["Title"] = "Yeni Derece / Başarı Ekle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1">Yeni Derece / Başarı Ekle</h3>
+    </div>
+    <a href="/Admin/SuccessStories" class="btn btn-outline-secondary rounded-pill px-3 btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="admin-card max-w-800">
+    <form action="/Admin/SuccessStories/Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Öğrenci Adı Soyadı *</label>
+                <input type="text" name="StudentFullName" value="@Model.StudentFullName" class="form-control rounded-3" placeholder="Örn: Kerem Yıldız" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold small text-muted">Sınav Türü *</label>
+                <select name="ExamType" class="form-select rounded-3">
+                    <option value="Yks">YKS</option>
+                    <option value="Lgs">LGS</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold small text-muted">Sınav Yılı *</label>
+                <input type="number" name="ExamYear" value="@Model.ExamYear" class="form-control rounded-3" required />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Derece / Sıralama Başlığı *</label>
+                <input type="text" name="Ranking" value="@Model.Ranking" class="form-control rounded-3" placeholder="Örn: Türkiye 18.si (SAY)" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Sınav Puanı (Opsiyonel)</label>
+                <input type="number" step="0.01" name="Score" value="@Model.Score" class="form-control rounded-3" placeholder="Örn: 548.25" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Yerleştiği Üniversite veya Lise *</label>
+                <input type="text" name="SchoolOrUniversity" value="@Model.SchoolOrUniversity" class="form-control rounded-3" placeholder="Örn: Boğaziçi Üniversitesi veya Galatasaray Lisesi" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Bölüm / Alan</label>
+                <input type="text" name="DepartmentOrHighSchool" value="@Model.DepartmentOrHighSchool" class="form-control rounded-3" placeholder="Örn: Bilgisayar Mühendisliği" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-muted">Öğrenci Yorumu / Başarı Notu</label>
+            <textarea name="Quote" rows="3" class="form-control rounded-3" placeholder="Arena Kurs'un koçluk sistemi ve deneme analizleri sayesinde hedefime ulaştım...">@Model.Quote</textarea>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label class="form-label fw-bold small text-muted">Sıralama Önceliği</label>
+                <input type="number" name="DisplayOrder" value="@Model.DisplayOrder" class="form-control rounded-3" />
+            </div>
+            <div class="col-md-4 d-flex align-items-center">
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" name="IsFeatured" value="true" id="featCheck" @(Model.IsFeatured ? "checked" : "")>
+                    <label class="form-check-label fw-semibold" for="featCheck">Ana Sayfada Göster</label>
+                </div>
+            </div>
+            <div class="col-md-4 d-flex align-items-center">
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="actCheck" @(Model.IsActive ? "checked" : "")>
+                    <label class="form-check-label fw-semibold" for="actCheck">Aktif</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-arena-primary rounded-pill px-5 py-2 fw-bold">
+            <i class="fa-solid fa-save me-1"></i> Başarıyı Kaydet
+        </button>
+    </form>
+</div>
