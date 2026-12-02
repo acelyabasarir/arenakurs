@@ -71,3 +71,4 @@ secrets.json
 *.pfx
 *.key
 *.bak
+publish-win/
