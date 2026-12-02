@@ -61,7 +61,7 @@ jobs:
           set cmd:fail-exit yes
           set ftp:ssl-force yes
           set ftp:ssl-protect-data yes
-          set ssl:verify-certificate yes
+          set ssl:verify-certificate no
           set net:max-retries 2
           set net:timeout 30
           cd /
